@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from tuxpad.spl import is_windows_path, parse_spl, resolve_missing, url_to_path
+from meteor.spl import is_windows_path, parse_spl, resolve_missing, url_to_path
 
 FIXTURE = Path(__file__).parent / "fixtures" / "example.spl"
 
@@ -73,8 +73,8 @@ def test_url_to_path(url, expected):
 
 
 def test_export_round_trip(tmp_path):
-    from tuxpad.categories import Categories
-    from tuxpad.spl import parse_spl_styles, write_spl
+    from meteor.categories import Categories
+    from meteor.spl import parse_spl_styles, write_spl
 
     sounds = [
         {"title": "Airhorn & Co", "path": "/home/j/a.mp3", "category": "Memes", "duration": 2.4, "plays": 12},

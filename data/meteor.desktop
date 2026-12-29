@@ -1,12 +1,12 @@
 [Desktop Entry]
 Type=Application
-Name=TuxPad
+Name=Meteor
 GenericName=Soundboard
 Comment=Soundboard with a virtual microphone
 Comment[de]=Soundboard mit virtuellem Mikrofon
-Exec=tuxpad
-Icon=tuxpad
+Exec=meteor
+Icon=meteor
 Terminal=false
 Categories=AudioVideo;Audio;
-Keywords=soundpad;soundpad_linux;soundboard;
-StartupWMClass=tuxpad
+Keywords=soundpad;soundpad_linux;soundboard;tuxpad;
+StartupWMClass=meteor

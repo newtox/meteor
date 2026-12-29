@@ -1,6 +1,6 @@
 from PySide6.QtCore import Qt
 
-from tuxpad import theme
+from meteor import theme
 
 
 class App:

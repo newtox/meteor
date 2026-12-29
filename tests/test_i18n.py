@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from tuxpad import i18n
+from meteor import i18n
 
-SRC = Path(__file__).parent.parent / "src" / "tuxpad"
+SRC = Path(__file__).parent.parent / "src" / "meteor"
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
 
 

@@ -2,17 +2,19 @@
 set -e
 
 SRC="$(cd "$(dirname "$0")" && pwd)"
-APP_DIR="$HOME/.local/share/tuxpad"
-BIN="$HOME/.local/bin/tuxpad"
-DESKTOP="$HOME/.local/share/applications/tuxpad.desktop"
-ICON="$HOME/.local/share/icons/hicolor/256x256/apps/tuxpad.png"
-OLD_BIN="$HOME/.local/bin/soundpad_linux"
+APP_DIR="$HOME/.local/share/meteor"
+BIN="$HOME/.local/bin/meteor"
+DESKTOP="$HOME/.local/share/applications/meteor.desktop"
+ICON="$HOME/.local/share/icons/hicolor/256x256/apps/meteor.png"
+OLD_IDS=(tuxpad soundpad_linux)
 
 if [ "$1" = "--uninstall" ]; then
-    pkill -f "python3 -m tuxpad" 2>/dev/null || true
-    rm -rf "$APP_DIR" "$BIN" "$DESKTOP" "$ICON" "$HOME/.config/autostart/tuxpad.desktop"
-    [ -L "$OLD_BIN" ] && rm -f "$OLD_BIN"
-    echo "TuxPad removed. Your settings are kept in ~/.config/tuxpad"
+    pkill -f "python3 -m meteor" 2>/dev/null || true
+    rm -rf "$APP_DIR" "$BIN" "$DESKTOP" "$ICON" "$HOME/.config/autostart/meteor.desktop"
+    for OLD in "${OLD_IDS[@]}"; do
+        [ -L "$HOME/.local/bin/$OLD" ] && rm -f "$HOME/.local/bin/$OLD"
+    done
+    echo "Meteor removed. Your settings are kept in ~/.config/meteor"
     exit 0
 fi
 
@@ -38,29 +40,31 @@ fi
 
 rm -rf "$APP_DIR"
 mkdir -p "$APP_DIR" "$(dirname "$BIN")" "$(dirname "$DESKTOP")"
-cp -r "$SRC/src/tuxpad" "$APP_DIR/"
+cp -r "$SRC/src/meteor" "$APP_DIR/"
 find "$APP_DIR" -name "__pycache__" -type d -prune -exec rm -rf {} +
 
 cat > "$BIN" <<EOF
 #!/bin/sh
-PYTHONPATH="$APP_DIR\${PYTHONPATH:+:\$PYTHONPATH}" exec python3 -m tuxpad "\$@"
+PYTHONPATH="$APP_DIR\${PYTHONPATH:+:\$PYTHONPATH}" exec python3 -m meteor "\$@"
 EOF
 chmod 755 "$BIN"
 
-install -Dm644 "$SRC/data/tuxpad.png" "$ICON"
-sed "s|^Exec=.*|Exec=$BIN|" "$SRC/data/tuxpad.desktop" > "$DESKTOP"
+install -Dm644 "$SRC/data/meteor.png" "$ICON"
+sed "s|^Exec=.*|Exec=$BIN|" "$SRC/data/meteor.desktop" > "$DESKTOP"
 
-# TuxPad was called Soundpad_Linux before. The old command stays as a link, so hotkeys that use it keep working.
-if [ -d "$HOME/.local/share/soundpad_linux" ]; then
-    rm -rf "$HOME/.local/share/soundpad_linux" "$HOME/.local/share/applications/soundpad_linux.desktop" \
-        "$HOME/.local/share/icons/hicolor/256x256/apps/soundpad_linux.png" "$OLD_BIN"
-    ln -s "$BIN" "$OLD_BIN"
-    echo "Replaced Soundpad_Linux. TuxPad takes over your sounds and settings on its first start."
-fi
+# Meteor was called Soundpad_Linux and then TuxPad before. The old command stays as a link, so hotkeys that use it keep working.
+for OLD in "${OLD_IDS[@]}"; do
+    if [ -d "$HOME/.local/share/$OLD" ] || [ -L "$HOME/.local/bin/$OLD" ]; then
+        rm -rf "$HOME/.local/share/$OLD" "$HOME/.local/share/applications/$OLD.desktop" \
+            "$HOME/.local/share/icons/hicolor/256x256/apps/$OLD.png" "$HOME/.local/bin/$OLD"
+        ln -s "$BIN" "$HOME/.local/bin/$OLD"
+        echo "Replaced $OLD. Meteor takes over its settings on the first start."
+    fi
+done
 update-desktop-database "$(dirname "$DESKTOP")" 2>/dev/null || true
 
 echo
-echo "Done! Start TuxPad from your application menu or with: tuxpad"
+echo "Done! Start Meteor from your application menu or with: meteor"
 case ":$PATH:" in
     *":$HOME/.local/bin:"*) ;;
     *) echo "Note: ~/.local/bin is not in your PATH – use the full path $BIN for hotkeys." ;;

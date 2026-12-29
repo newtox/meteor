@@ -82,7 +82,7 @@ from .widgets import (
     app_icon,
 )
 
-REPO_URL = "https://github.com/newtox/tuxpad"
+REPO_URL = "https://github.com/newtox/meteor"
 
 
 def audio_filter():
@@ -92,7 +92,7 @@ def audio_filter():
 
 
 def cli_command():
-    """The command that controls this TuxPad from a terminal or hotkey:
+    """The command that controls this Meteor from a terminal or hotkey:
     the AppImage, the installed program or Python with the module.
     """
     appimage = os.environ.get("APPIMAGE")
@@ -100,7 +100,7 @@ def cli_command():
         return f'"{appimage}"' if " " in appimage else appimage
     if shutil.which(APP_ID):
         return APP_ID
-    return f"{sys.executable} -m tuxpad"
+    return f"{sys.executable} -m meteor"
 
 
 class MainWindow(QMainWindow):
@@ -477,7 +477,7 @@ class MainWindow(QMainWindow):
         self.tray = QSystemTrayIcon(app_icon(), self)
         self.tray.setToolTip(APP_NAME)
         menu = QMenu(self)
-        self.toggle_action = self._mark(menu.addAction(tr("Show TuxPad"), self._toggle_window), "window")
+        self.toggle_action = self._mark(menu.addAction(tr("Show Meteor"), self._toggle_window), "window")
         menu.addSeparator()
         self._mark(menu.addAction(tr("Stop"), self.player.stop_all), "stop")
         self._mark(menu.addAction(tr("Play random sound"), self.play_random), "random")
@@ -495,7 +495,7 @@ class MainWindow(QMainWindow):
 
     def _sync_tray(self):
         """Updates the tray menu before it opens: show or hide the window."""
-        self.toggle_action.setText(tr("Hide TuxPad") if self.isVisible() else tr("Show TuxPad"))
+        self.toggle_action.setText(tr("Hide Meteor") if self.isVisible() else tr("Show Meteor"))
 
     def _autostart_entry(self, menu):
         """Adds "Start at login" to the menu."""
@@ -594,7 +594,7 @@ class MainWindow(QMainWindow):
         """Cleans up and starts the app again in this process."""
         self.quitting = True
         self.cleanup()
-        os.execv(sys.executable, [sys.executable, "-m", "tuxpad"])
+        os.execv(sys.executable, [sys.executable, "-m", "meteor"])
 
     def show_about(self):
         QMessageBox.about(
@@ -736,7 +736,7 @@ class MainWindow(QMainWindow):
 
     def _on_devices_changed(self):
         """Updates the lists when a device appeared or disappeared, and connects the microphone again
-        if it came back, e.g. after TuxMeeter was restarted.
+        if it came back, e.g. after Equinox was restarted.
         """
         if any(combo.view().isVisible() for combo in (self.mic_combo, self.sink_combo)):
             self.devices.pending.start()
@@ -1271,7 +1271,7 @@ class MainWindow(QMainWindow):
         if not sounds:
             QMessageBox.information(self, APP_NAME, tr("There are no sounds to export."))
             return
-        name = category or "TuxPad"
+        name = category or "Meteor"
         start = str(Path(self.settings["last_dir"]) / f"{name}.spl")
         path, _ = QFileDialog.getSaveFileName(
             self, tr("Export Soundpad list"), start, f"{tr('Soundpad sound list')} (*.spl);;{tr('All files')} (*)",

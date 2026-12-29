@@ -3,9 +3,9 @@ import subprocess
 
 import pytest
 
-from tuxpad.audio import AudioRouter
-from tuxpad.constants import DEFAULT_SINK, MIX_SINK
-from tuxpad.devices import CHANGE
+from meteor.audio import AudioRouter
+from meteor.constants import DEFAULT_SINK, MIX_SINK
+from meteor.devices import CHANGE
 
 
 class FakePactl:

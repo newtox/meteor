@@ -5,7 +5,7 @@ from PySide6.QtCore import QElapsedTimer, QEvent
 from PySide6.QtNetwork import QLocalSocket
 from PySide6.QtWidgets import QApplication
 
-from tuxpad import ipc
+from meteor import ipc
 
 
 @pytest.fixture(scope="module")

@@ -1,6 +1,6 @@
 import pytest
 
-from tuxpad.files import (
+from meteor.files import (
     category_target,
     move_to_category,
     remove_empty_dir,
@@ -63,7 +63,7 @@ def test_rename_file_case_only(tmp_path):
 def test_move_to_trash_home(tmp_path, monkeypatch):
     from datetime import datetime
 
-    from tuxpad.files import move_to_trash
+    from meteor.files import move_to_trash
 
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
     folder = tmp_path / "Sounds" / "Memes"
@@ -85,7 +85,7 @@ def test_move_to_trash_home(tmp_path, monkeypatch):
 
 
 def test_move_to_trash_other_device_uses_topdir(tmp_path, monkeypatch):
-    from tuxpad import files
+    from meteor import files
 
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
     top = tmp_path / "drive"

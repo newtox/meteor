@@ -1,4 +1,4 @@
-# TuxPad
+# Meteor
 
 A soundboard for Linux and an alternative to Soundpad. It plays sounds through a virtual microphone that also carries your real microphone (e.g. EasyEffects), so others in Discord, TeamSpeak or your game hear both. Existing Soundpad sound lists (`.spl`) can be imported directly.
 
@@ -6,7 +6,7 @@ A soundboard for Linux and an alternative to Soundpad. It plays sounds through a
 >
 > Unofficial project, not affiliated with Soundpad or Leppsoft.
 >
-> TuxPad was called Soundpad_Linux up to version 0.9. See [Coming from Soundpad_Linux](#coming-from-soundpad_linux).
+> Meteor was called TuxPad in version 0.11 and Soundpad_Linux before that. See [Coming from TuxPad or Soundpad_Linux](#coming-from-tuxpad-or-soundpad_linux).
 
 ![Screenshot](docs/screenshot.png)
 
@@ -19,7 +19,7 @@ A soundboard for Linux and an alternative to Soundpad. It plays sounds through a
 - **Backups**: one zip file with the list, categories, settings and all sound files, e.g. to move to another PC
 - Add sounds as files, whole folders or via drag and drop
 - Renaming a sound renames its file too; right-click → *Delete from disk* moves the file to the trash and removes the entry
-- Two audio modes: a virtual microphone **TuxPad-Mic** (your microphone + sounds), or injecting sounds straight into your existing microphone without creating a new device (experimental)
+- Two audio modes: a virtual microphone **Meteor-Mic** (your microphone + sounds), or injecting sounds straight into your existing microphone without creating a new device (experimental)
 - Separate volume for others and for yourself, optional self-monitoring on any output device
 - "Play only for me" to preview sounds
 - **Recording**: capture whatever plays on an output (e.g. a YouTube video), a microphone or a single app and save it as MP3, OGG or WAV, straight into your sound list
@@ -47,40 +47,40 @@ sudo dnf install ffmpeg pulseaudio-utils pipewire-utils
 
 ### AppImage (recommended)
 
-1. Download `TuxPad-<version>-x86_64.AppImage` from the [latest release](https://github.com/newtox/tuxpad/releases/latest)
+1. Download `Meteor-<version>-x86_64.AppImage` from the [latest release](https://github.com/newtox/meteor/releases/latest)
 2. Make it executable and start it:
 
 ```bash
-chmod +x TuxPad-*-x86_64.AppImage
-./TuxPad-*-x86_64.AppImage
+chmod +x Meteor-*-x86_64.AppImage
+./Meteor-*-x86_64.AppImage
 ```
 
 Or right-click the file → *Properties → Permissions → Is executable*, then double-click it.
 
 On first start the app offers to add itself to your application menu (also available under *File → Add to application menu*). Python and Qt are bundled; only the audio tools listed under [Requirements](#requirements) come from your system.
 
-Tip: rename the file to `TuxPad.AppImage` and keep it in a fixed place such as `~/Applications`. Then the menu entry and your hotkeys keep working when you replace it with a newer version.
+Tip: rename the file to `Meteor.AppImage` and keep it in a fixed place such as `~/Applications`. Then the menu entry and your hotkeys keep working when you replace it with a newer version.
 
 ### Install script (Fedora/Nobara)
 
-1. Download `tuxpad-<version>.tar.gz` from the [latest release](https://github.com/newtox/tuxpad/releases/latest)
+1. Download `meteor-<version>.tar.gz` from the [latest release](https://github.com/newtox/meteor/releases/latest)
 2. Extract it and run the installer:
 
 ```bash
-tar xzf tuxpad-*.tar.gz
-cd tuxpad-*/
+tar xzf meteor-*.tar.gz
+cd meteor-*/
 ./install.sh
 ```
 
 ### From the repository
 
 ```bash
-git clone https://github.com/newtox/tuxpad.git
-cd tuxpad
+git clone https://github.com/newtox/meteor.git
+cd meteor
 ./install.sh
 ```
 
-The script installs missing packages with `dnf`, copies the program to `~/.local/share/tuxpad`, creates the `tuxpad` command in `~/.local/bin` and adds an entry to your application menu.
+The script installs missing packages with `dnf`, copies the program to `~/.local/share/meteor`, creates the `meteor` command in `~/.local/bin` and adds an entry to your application menu.
 
 To update, run `./install.sh` from a newer release (or after `git pull`). Uninstall with `./install.sh --uninstall`.
 
@@ -89,23 +89,23 @@ On other distributions, install the packages listed under [Requirements](#requir
 ### pipx
 
 ```bash
-pipx install git+https://github.com/newtox/tuxpad.git
+pipx install git+https://github.com/newtox/meteor.git
 ```
 
 ### Run without installing
 
 ```bash
-PYTHONPATH=src python3 -m tuxpad
+PYTHONPATH=src python3 -m meteor
 ```
 
-### Coming from Soundpad_Linux
+### Coming from TuxPad or Soundpad_Linux
 
-TuxPad copies your sound list, categories, icons and settings from `~/.config/soundpad_linux` on its first start. The old folder stays as a backup, and your sound files stay where they are. If Soundpad_Linux is still running, it quits by itself.
+Meteor copies your sound list, categories, icons and settings from `~/.config/tuxpad` or `~/.config/soundpad_linux` on its first start. The old folder stays as a backup, and your sound files stay where they are. If the old program is still running, it quits by itself.
 
-- With `install.sh`, the old program and its menu entry are replaced. The command `soundpad_linux` keeps working, so you don't have to change your hotkeys
-- The AppImage replaces the old menu entry. After an update from Soundpad_Linux, the file keeps its old name; you can rename it
-- The virtual microphone is now shown as **TuxPad-Mic**. Discord and other programs still recognize it
-- Backups made with Soundpad_Linux can be restored
+- With `install.sh`, the old program and its menu entry are replaced. The commands `tuxpad` and `soundpad_linux` keep working, so you don't have to change your hotkeys
+- The AppImage replaces the old menu entry. After an update from an old name, the file keeps its old name; you can rename it
+- The virtual microphone is now shown as **Meteor-Mic**. Discord and other programs still recognize it
+- Backups made under the old names can be restored
 
 ## Audio modes
 
@@ -113,26 +113,26 @@ Choose the mode in the *Audio* section of the window.
 
 ### Virtual microphone (default)
 
-On startup TuxPad creates three modules via `pactl`:
+On startup Meteor creates three modules via `pactl`:
 
 ```
 Microphone (e.g. Easy Effects Source) ──loopback──┐
-                                                  ├──> TuxPad-Mix ──> TuxPad-Mic  (select in Discord/game)
+                                                  ├──> Meteor-Mix ──> Meteor-Mic  (select in Discord/game)
 Sounds (volume "for others") ─────────────────────┘
 Sounds (volume "for me") ──> your headphones
 ```
 
-The modules are removed again when the app quits. Select **TuxPad-Mic** as the input device in Discord, TeamSpeak or your game, and others will hear you and your sounds.
+The modules are removed again when the app quits. Select **Meteor-Mic** as the input device in Discord, TeamSpeak or your game, and others will hear you and your sounds.
 
 ### Inject into my microphone (experimental)
 
-No new device is created. You keep your usual microphone in Discord (e.g. "Easy Effects Source" or "Default"), and TuxPad sends each sound directly to every app that is currently recording from the microphone you selected – similar to how Soundpad works on Windows.
+No new device is created. You keep your usual microphone in Discord (e.g. "Easy Effects Source" or "Default"), and Meteor sends each sound directly to every app that is currently recording from the microphone you selected – similar to how Soundpad works on Windows.
 
 Under the hood each sound is played with `pw-cat` without a target and then linked with `pw-link` to the input ports of those apps (found via `pw-dump`). This requires PipeWire. Apps that start recording while a sound is already playing only hear the next sound.
 
 ### EasyEffects
 
-Choose "Easy Effects Source" as the microphone. It is picked automatically on first start if EasyEffects is running. Devices that appear later, such as EasyEffects or TuxMeeter, are found and connected by themselves.
+Choose "Easy Effects Source" as the microphone. It is picked automatically on first start if EasyEffects is running. Devices that appear later, such as EasyEffects or Equinox, are found and connected by themselves.
 
 ### Tips
 
@@ -143,21 +143,21 @@ Choose "Easy Effects Source" as the microphone. It is picked automatically on fi
 
 1. In Soundpad on Windows: *File → Save sound list as …* (or use your existing `soundlist.spl`)
 2. Copy the sound files to Linux or mount your Windows partition
-3. In TuxPad click **Import .spl**, choose the file, then choose the folder that contains your sounds
+3. In Meteor click **Import .spl**, choose the file, then choose the folder that contains your sounds
 
 Files that couldn't be found are shown in red. Use **Find missing** to search more folders, or right-click a sound → *Relink file* to pick a file manually.
 
 ## Exporting a list
 
-*File → Export Soundpad list (.spl) …* (Ctrl+E) saves all sounds with their titles, categories, play counts and the colors and icons of the categories. Right-click a category → *Export category …* saves only that category. The file can be imported again in TuxPad, e.g. on another PC. It uses the same format as Soundpad on Windows.
+*File → Export Soundpad list (.spl) …* (Ctrl+E) saves all sounds with their titles, categories, play counts and the colors and icons of the categories. Right-click a category → *Export category …* saves only that category. The file can be imported again in Meteor, e.g. on another PC. It uses the same format as Soundpad on Windows.
 
-The `.spl` file stores where the sounds are, not the sound files themselves. Copy the sound folder along with it; on import, TuxPad finds files that moved by file name.
+The `.spl` file stores where the sounds are, not the sound files themselves. Copy the sound folder along with it; on import, Meteor finds files that moved by file name.
 
 ## Backup
 
 *File → Create backup …* saves everything into one `.zip` file: the sound list with titles, categories and play counts, the colors and icons of the categories, your settings and all sound files.
 
-*File → Restore backup …* reads such a file, copies the sound files into a folder you choose (`~/Music/TuxPad` by default) and adds the sounds to your list or replaces it. When you replace the list, the settings are restored too and TuxPad restarts. Device choices (microphone, output) are not part of the backup, because they differ between PCs.
+*File → Restore backup …* reads such a file, copies the sound files into a folder you choose (`~/Music/Meteor` by default) and adds the sounds to your list or replaces it. When you replace the list, the settings are restored too and Meteor restarts. Device choices (microphone, output) are not part of the backup, because they differ between PCs.
 
 ## Recording
 
@@ -165,13 +165,13 @@ The `.spl` file stores where the sounds are, not the sound files themselves. Cop
 
 1. Choose the **source**:
    - *Everything I hear* – your default output, i.e. everything you hear
-   - *Output: …* – everything that plays on that device, e.g. a TuxMeeter or Voicemeeter-style bus
+   - *Output: …* – everything that plays on that device, e.g. an Equinox or Voicemeeter-style bus
    - *Input: …* – a microphone
    - *App: …* – only that app (e.g. Firefox). The app only shows up while it is playing; click the refresh button to update the list
 2. Choose the category, file name and format (MP3, OGG or WAV). The recorder starts with the category that is selected in the main window and saves into the folder where that category's sounds already are, e.g. `Sounds/Memes`. For an empty category, or if you want somewhere else, pick the folder yourself
 3. Click **Record**, start the video or sound, then click **Stop**
 
-Silence at the start and end is cut off automatically, so it doesn't matter how long it takes you to press play. The new file is added to the sound list in the chosen category (both can be turned off). `tuxpad --record` starts or stops a recording, so you can put it on a hotkey too.
+Silence at the start and end is cut off automatically, so it doesn't matter how long it takes you to press play. The new file is added to the sound list in the chosen category (both can be turned off). `meteor --record` starts or stops a recording, so you can put it on a hotkey too.
 
 Recording uses `parec` and `ffmpeg`, which you already need for playback.
 
@@ -179,35 +179,35 @@ Recording uses `parec` and `ffmpeg`, which you already need for playback.
 
 Renaming a sound (F2 or right-click → *Rename*) also renames its file, e.g. `Recording 2026-12-14 20-28-54.mp3` becomes `Monte laughs.mp3`. Characters that aren't allowed in file names (such as `/` or `:`) are replaced with `_` in the file name only. If a file with the new name already exists, only the title changes.
 
-*Remove* (Del) only takes the sound off the list. *Delete from disk* (Shift+Del) also deletes the file: it is moved to the trash, so you can restore it from your file manager. On a second drive the trash lives in a `.Trash-<uid>` folder on that drive, just like in Dolphin or Nautilus. If a file can't be moved to the trash, TuxPad asks whether to delete it permanently.
+*Remove* (Del) only takes the sound off the list. *Delete from disk* (Shift+Del) also deletes the file: it is moved to the trash, so you can restore it from your file manager. On a second drive the trash lives in a `.Trash-<uid>` folder on that drive, just like in Dolphin or Nautilus. If a file can't be moved to the trash, Meteor asks whether to delete it permanently.
 
 ## Categories
 
 - **New category** in the toolbar or right-click the category list
 - Double-click a category (or right-click → *Edit category*) to change its name, color and icon
 - *Random* next to the colors or the icons picks a random color or icon
-- *Own image …* in the category editor uses any picture as the icon. It is copied to `~/.config/tuxpad/icons/`, so the original file can be moved or deleted. Backups include these images
+- *Own image …* in the category editor uses any picture as the icon. It is copied to `~/.config/meteor/icons/`, so the original file can be moved or deleted. Backups include these images
 - Drag sounds from the list onto a category to move them, or right-click → *Move to category*
 - If your sounds are sorted into folders named like their categories (e.g. `Sounds/Memes`), the file moves along: a sound moved from *Memes* to *Monte* ends up in `Sounds/Monte`, which is created if needed. Renaming a category moves its files into a folder with the new name. Files in folders with other names stay where they are. Turn this off under *View → Move files when changing category*
 - New sounds are added to the currently selected category
 
 ## Hotkeys
 
-**KDE Plasma**: right-click a sound → *Set hotkey …*, click the key and press the new combination. If the key is taken, you are told by what. Hotkeys for *Stop all*, a random sound and recording are under *Playback → Hotkeys …*. They work while a game or another window has the focus, on Wayland too, as long as TuxPad is running. The *Hotkey* column shows which sound has which key, and backups include them.
+**KDE Plasma**: right-click a sound → *Set hotkey …*, click the key and press the new combination. If the key is taken, you are told by what. Hotkeys for *Stop all*, a random sound and recording are under *Playback → Hotkeys …*. They work while a game or another window has the focus, on Wayland too, as long as Meteor is running. The *Hotkey* column shows which sound has which key, and backups include them.
 
 **Other desktops** and scripts: set up a shortcut in your desktop environment that runs one of these commands:
 
 ```bash
-tuxpad --play 12          # sound no. 12
-tuxpad --play-title bruh  # by title
-tuxpad --random           # random sound
-tuxpad --stop             # stop everything
-tuxpad --record           # start or stop a recording
+meteor --play 12          # sound no. 12
+meteor --play-title bruh  # by title
+meteor --random           # random sound
+meteor --stop             # stop everything
+meteor --record           # start or stop a recording
 ```
 
-Programs like [TuxDeck](https://github.com/newtox/tuxdeck) talk to the running TuxPad over the same local socket (`src/tuxpad/ipc.py`): every command is one line of JSON, and `{"cmd": "status", "sounds": true}` is answered with what's playing and the sound list.
+Programs like [Rover](https://github.com/newtox/rover) talk to the running Meteor over the same local socket (`src/meteor/ipc.py`): every command is one line of JSON, and `{"cmd": "status", "sounds": true}` is answered with what's playing and the sound list.
 
-With the AppImage, use the path to the AppImage instead of `tuxpad`, e.g. `/home/you/Apps/TuxPad-0.3.0-x86_64.AppImage --play 12`.
+With the AppImage, use the path to the AppImage instead of `meteor`, e.g. `/home/you/Apps/Meteor-0.3.0-x86_64.AppImage --play 12`.
 
 On other desktops, right-click a sound → *Copy hotkey command* puts the matching command on your clipboard – including the right path when running as AppImage.
 
@@ -215,14 +215,14 @@ Inside the window: **Enter/double-click** play, **Esc** stop, **F2** rename, **D
 
 ## Updates
 
-The AppImage checks GitHub for a new release a few seconds after it starts. If there is one, it asks whether to install it: TuxPad downloads the new AppImage, checks it against the release checksum, replaces the old file and restarts. If the file name contains the version, the new file gets the new version in its name and the menu entry and the autostart entry are moved to it.
+The AppImage checks GitHub for a new release a few seconds after it starts. If there is one, it asks whether to install it: Meteor downloads the new AppImage, checks it against the release checksum, replaces the old file and restarts. If the file name contains the version, the new file gets the new version in its name and the menu entry and the autostart entry are moved to it.
 
 - *Help → Check for updates …* checks right away
 - *Help → Check for updates at start* turns the automatic check off
 - *Skip this version* hides an update until the next one comes out
 - *Help → Show AppImage in file manager* opens the folder the AppImage is in (with the install script: *Show installation folder*)
 - Starting a newer version while an older one is running makes the old one quit and the new one take over
-- Installed with the install script or pip, TuxPad only tells you about the new version; update it the same way you installed it
+- Installed with the install script or pip, Meteor only tells you about the new version; update it the same way you installed it
 
 ## Language and theme
 
@@ -230,12 +230,12 @@ Switch both under *View*. The default language is English; changing it requires 
 
 ## Autostart and tray
 
-*File → Start at login* (also in the tray menu) starts TuxPad hidden in the tray when you log in. *View → Minimize to tray on close* keeps it running when you close the window. `tuxpad --minimized` starts it hidden by hand.
+*File → Start at login* (also in the tray menu) starts Meteor hidden in the tray when you log in. *View → Minimize to tray on close* keeps it running when you close the window. `meteor --minimized` starts it hidden by hand.
 
 ## Files
 
-- Settings, categories and sound list: `~/.config/tuxpad/config.json`
-- Custom category icons: `~/.config/tuxpad/icons/`
+- Settings, categories and sound list: `~/.config/meteor/config.json`
+- Custom category icons: `~/.config/meteor/icons/`
 - Supported formats: anything ffmpeg can read (mp3, wav, ogg, opus, flac, m4a, …)
 
 ## Development
@@ -249,7 +249,7 @@ pytest
 
 ### Releasing a new version
 
-1. Bump `__version__` in `src/tuxpad/__init__.py` and commit
+1. Bump `__version__` in `src/meteor/__init__.py` and commit
 2. Tag and push:
 
 ```bash
@@ -273,7 +273,7 @@ The result lands in `dist/`. The script bundles Python and PySide6, removes the 
 ### Project structure
 
 ```
-src/tuxpad/
+src/meteor/
 ├── app.py              entry point and command line
 ├── constants.py        names, device labels, file formats
 ├── config.py           loading/saving settings, categories and sound list
@@ -312,7 +312,7 @@ src/tuxpad/
 
 ### Adding a translation
 
-1. Copy `src/tuxpad/locales/de.json` to `<code>.json` (e.g. `fr.json`)
+1. Copy `src/meteor/locales/de.json` to `<code>.json` (e.g. `fr.json`)
 2. Set `_language_name` and translate the values. Keep `{placeholders}` unchanged
 3. Run `pytest`. It checks that every string is translated and the placeholders match
 

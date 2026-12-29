@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>tuxpad</id>
-  <name>TuxPad</name>
+  <id>meteor</id>
+  <name>Meteor</name>
   <summary>Soundboard with a virtual microphone</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>CC-BY-NC-SA-4.0</project_license>
@@ -12,8 +12,8 @@
       game hear them. Soundpad sound lists (.spl) can be imported directly.
     </p>
   </description>
-  <launchable type="desktop-id">tuxpad.desktop</launchable>
-  <url type="homepage">https://github.com/newtox/tuxpad</url>
+  <launchable type="desktop-id">meteor.desktop</launchable>
+  <url type="homepage">https://github.com/newtox/meteor</url>
   <developer id="io.github.newtox">
     <name>Justin</name>
   </developer>

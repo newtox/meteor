@@ -8,8 +8,8 @@ import time
 from . import __version__, desktop_entry
 from .config import CONFIG_DIR, CONFIG_FILE, CONFIG_HOME
 
-# The names TuxPad had before, newest first.
-OLD_IDS = ("soundpad_linux", "klangpad")
+# The names Meteor had before, newest first.
+OLD_IDS = ("tuxpad", "soundpad_linux", "klangpad")
 
 
 def _ask_to_quit(app_id):
@@ -28,7 +28,7 @@ def _ask_to_quit(app_id):
 def stop_old_version(seconds=5):
     """Quits the program under its old name, because both would use the same virtual microphone."""
     deadline = time.monotonic() + seconds
-    while _ask_to_quit(OLD_IDS[0]) and time.monotonic() < deadline:
+    while any([_ask_to_quit(app_id) for app_id in OLD_IDS]) and time.monotonic() < deadline:
         time.sleep(0.25)
 
 
@@ -46,14 +46,21 @@ def take_over_config():
     return False
 
 
+
+def take_over_autostart():
+    """Replaces the autostart entry from an old name."""
+    for app_id in OLD_IDS:
+        old = desktop_entry.autostart_path().with_name(f"{app_id}.desktop")
+        if old.is_file():
+            desktop_entry.enable_autostart()
+            old.unlink()
+
+
 def take_over_menu_entry(appimage, icon_source):
-    """Replaces the menu entry an AppImage created under the old name."""
-    old = desktop_entry.entry_path().with_name(f"{OLD_IDS[0]}.desktop")
-    try:
-        if "X-AppImage-Version=" not in old.read_text("utf-8"):
-            return
-    except OSError:
-        return
-    desktop_entry.install(appimage, icon_source)
-    old.unlink(missing_ok=True)
-    desktop_entry.icon_path().with_name(f"{OLD_IDS[0]}.png").unlink(missing_ok=True)
+    """Replaces the menu entry an AppImage created under an old name."""
+    for app_id in OLD_IDS:
+        old = desktop_entry.entry_path().with_name(f"{app_id}.desktop")
+        if old.is_file() and "X-AppImage-Version=" in old.read_text("utf-8"):
+            desktop_entry.install(appimage, icon_source)
+            old.unlink()
+            desktop_entry.icon_path().with_name(f"{app_id}.png").unlink(missing_ok=True)

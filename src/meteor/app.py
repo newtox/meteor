@@ -115,6 +115,7 @@ def main():
     if cmd:
         return run_remote(cmd)
     legacy.stop_old_version()
+    legacy.take_over_autostart()
     if legacy.take_over_config():
         set_language(load_settings().get("language"))
     return run_gui(args.minimized)

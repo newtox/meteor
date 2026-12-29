@@ -24,7 +24,7 @@
   {"id": 91, "type": "PipeWire:Interface:Port", "info": {"direction": "input", "props": {"node.id": 90, "audio.channel": "MONO"}}},
   {"id": 92, "type": "PipeWire:Interface:Link", "info": {"output-node-id": 80, "output-port-id": 81, "input-node-id": 90, "input-port-id": 91}},
 
-  {"id": 100, "type": "PipeWire:Interface:Node", "info": {"props": {"node.name": "tuxpad_inject_3", "media.class": "Stream/Output/Audio"}}},
+  {"id": 100, "type": "PipeWire:Interface:Node", "info": {"props": {"node.name": "meteor_inject_3", "media.class": "Stream/Output/Audio"}}},
   {"id": 101, "type": "PipeWire:Interface:Port", "info": {"direction": "output", "props": {"node.id": 100, "audio.channel": "FL"}}},
   {"id": 102, "type": "PipeWire:Interface:Port", "info": {"direction": "output", "props": {"node.id": 100, "audio.channel": "FR"}}}
 ]

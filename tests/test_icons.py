@@ -5,7 +5,7 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets", exc_type=ImportError)
 
-from tuxpad.ui import icons  # noqa: E402
+from meteor.ui import icons  # noqa: E402
 
 
 @pytest.fixture(scope="module")

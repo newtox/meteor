@@ -6,7 +6,7 @@ CHANGE = re.compile(r"'(new|remove)' on (sink|source) #")
 
 
 class DeviceWatcher(QObject):
-    """Tells when an audio device appears or disappears, e.g. because TuxMeeter was started."""
+    """Tells when an audio device appears or disappears, e.g. because Equinox was started."""
 
     changed = Signal()
 

@@ -82,8 +82,8 @@ class KdeShortcuts(QObject):
             bus.AddMatch(rule)
             # The signals carry the service's unique name as sender, which the filter doesn't know.
             self.conn.filter(MatchRule(type="signal", interface=interface, member=member), queue=self.signals)
-        # Hotkeys left over from sounds that were removed while KDE wasn't reachable, or from the old name.
-        for component in (APP_ID, OLD_IDS[0]):
+        # Hotkeys left over from sounds that were removed while KDE wasn't reachable, or from an old name.
+        for component in (APP_ID, *OLD_IDS):
             for action in self._call("allActionsForComponent", "as", [component, "", "", ""]):
                 self._call("unregister", "ss", component, action[1])
         self.notifier = QSocketNotifier(self.conn.sock.fileno(), QSocketNotifier.Read, self)
@@ -166,7 +166,7 @@ class KdeShortcuts(QObject):
         self._deliver()
 
     def close(self):
-        """Releases the hotkeys, so other programs get the keys while TuxPad isn't running."""
+        """Releases the hotkeys, so other programs get the keys while Meteor isn't running."""
         if self.notifier is not None:
             self.notifier.setEnabled(False)
             self.notifier = None

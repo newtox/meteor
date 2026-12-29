@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "tuxpad"
+name = "meteor"
 dynamic = ["version"]
 description = "Soundboard for Linux with a virtual microphone and import of Soundpad lists (.spl)"
 readme = "README.md"
@@ -23,20 +23,20 @@ classifiers = [
 dev = ["pytest>=8", "ruff>=0.6"]
 
 [project.urls]
-Homepage = "https://github.com/newtox/tuxpad"
-Issues = "https://github.com/newtox/tuxpad/issues"
+Homepage = "https://github.com/newtox/meteor"
+Issues = "https://github.com/newtox/meteor/issues"
 
 [project.gui-scripts]
-tuxpad = "tuxpad.app:main"
+meteor = "meteor.app:main"
 
 [tool.setuptools.dynamic]
-version = { attr = "tuxpad.__version__" }
+version = { attr = "meteor.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-tuxpad = ["locales/*.json", "resources/*.png", "resources/emoji/*.svg", "resources/emoji/*.md"]
+meteor = ["locales/*.json", "resources/*.png", "resources/emoji/*.svg", "resources/emoji/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

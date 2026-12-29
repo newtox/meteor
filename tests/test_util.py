@@ -1,6 +1,6 @@
 import pytest
 
-from tuxpad.util import fmt_duration, parse_duration
+from meteor.util import fmt_duration, parse_duration
 
 
 @pytest.mark.parametrize(

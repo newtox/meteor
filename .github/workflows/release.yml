@@ -23,7 +23,7 @@ jobs:
 
       - name: Read version
         run: |
-          VERSION=$(python -c "import re; print(re.search(r'__version__ = \"(.+)\"', open('src/tuxpad/__init__.py').read()).group(1))")
+          VERSION=$(python -c "import re; print(re.search(r'__version__ = \"(.+)\"', open('src/meteor/__init__.py').read()).group(1))")
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
       - name: Check that the tag matches the version
@@ -58,23 +58,23 @@ jobs:
 
       - name: Smoke test AppImage
         run: |
-          APPIMAGE_EXTRACT_AND_RUN=1 QT_QPA_PLATFORM=offscreen "dist/TuxPad-$VERSION-x86_64.AppImage" --version
+          APPIMAGE_EXTRACT_AND_RUN=1 QT_QPA_PLATFORM=offscreen "dist/Meteor-$VERSION-x86_64.AppImage" --version
 
       - name: Build source archive
         run: |
-          NAME="tuxpad-$VERSION"
+          NAME="meteor-$VERSION"
           git archive --format=tar.gz --prefix="$NAME/" -o "dist/$NAME.tar.gz" HEAD
 
       - uses: actions/upload-artifact@v4
         with:
-          name: tuxpad-${{ env.VERSION }}
+          name: meteor-${{ env.VERSION }}
           path: dist/*
 
       - name: Create release
         if: github.event_name == 'push'
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            "dist/TuxPad-$VERSION-x86_64.AppImage" \
-            "dist/tuxpad-$VERSION.tar.gz" \
-            --title "TuxPad $VERSION" \
+            "dist/Meteor-$VERSION-x86_64.AppImage" \
+            "dist/meteor-$VERSION.tar.gz" \
+            --title "Meteor $VERSION" \
             --generate-notes

@@ -1,6 +1,6 @@
 import pytest
 
-from tuxpad.categories import (
+from meteor.categories import (
     DEFAULT_ICON,
     PALETTE,
     Categories,
