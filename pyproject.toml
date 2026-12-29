@@ -1,13 +1,14 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "tuxpad"
 dynamic = ["version"]
-description = "Soundboard für Linux mit virtuellem Mikrofon und Import von Soundpad-Listen (.spl)"
+description = "Soundboard for Linux with a virtual microphone and import of Soundpad lists (.spl)"
 readme = "README.md"
 license = "CC-BY-NC-SA-4.0"
+license-files = ["LICENSE"]
 authors = [{ name = "Justin", email = "justin.lys26@gmail.com" }]
 requires-python = ">=3.10"
 dependencies = ["PySide6-Essentials>=6.5", "jeepney>=0.8"]

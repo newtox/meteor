@@ -109,6 +109,9 @@ class MainWindow(QMainWindow):
         self.settings, self.sounds, category_data = load_config()
         self.categories = Categories(category_data)
         apply_theme(self.settings["theme"], self.settings["accent"])
+        hints = QApplication.instance().styleHints()
+        if hasattr(hints, "colorSchemeChanged"):
+            hints.colorSchemeChanged.connect(self._on_color_scheme)
 
         self.router = AudioRouter()
         self.player = Player()
@@ -225,6 +228,8 @@ class MainWindow(QMainWindow):
             self._action(tr("Add to application menu"), self.add_to_app_menu, None, m, "menu_add")
             self._action(tr("Remove from application menu"), self.remove_from_app_menu, None, m, "menu_remove")
             m.addSeparator()
+        self.autostart_action = self._autostart_entry(m)
+        m.addSeparator()
         self._action(tr("Quit"), self.quit_app, "Ctrl+Q", m, "quit")
 
         m = bar.addMenu(tr("&Playback"))
@@ -245,12 +250,11 @@ class MainWindow(QMainWindow):
             a.setChecked(self.settings["theme"] == key)
             group.addAction(a)
 
-        self.accent_menu = m.addMenu(tr("Accent color"))
-        self.accent_menu.setEnabled(self.settings["theme"] != "system")
-        self._mark(self.accent_menu.menuAction(), "palette")
+        accent_menu = m.addMenu(tr("Accent color"))
+        self._mark(accent_menu.menuAction(), "palette")
         group = QActionGroup(self)
         for key, label in accent_names():
-            a = self._action(label, lambda _c=False, k=key: self.set_accent(k), None, self.accent_menu)
+            a = self._action(label, lambda _c=False, k=key: self.set_accent(k), None, accent_menu)
             a.setIcon(accent_icon(key))
             a.setCheckable(True)
             a.setChecked(self.settings["accent"] == key)
@@ -467,37 +471,71 @@ class MainWindow(QMainWindow):
         return box
 
     def _build_tray(self):
-        self.tray = None
+        self.tray = self.tray_autostart = None
         if not QSystemTrayIcon.isSystemTrayAvailable():
             return
         self.tray = QSystemTrayIcon(app_icon(), self)
         self.tray.setToolTip(APP_NAME)
         menu = QMenu(self)
-        self._mark(menu.addAction(tr("Show"), self._show_window), "window")
+        self.toggle_action = self._mark(menu.addAction(tr("Show TuxPad"), self._toggle_window), "window")
+        menu.addSeparator()
         self._mark(menu.addAction(tr("Stop"), self.player.stop_all), "stop")
         self._mark(menu.addAction(tr("Play random sound"), self.play_random), "random")
         self._mark(menu.addAction(tr("Start/stop recording"), self.toggle_recording), "record")
         menu.addSeparator()
+        self.tray_autostart = self._autostart_entry(menu)
+        menu.addSeparator()
         self._mark(menu.addAction(tr("Quit"), self.quit_app), "quit")
+        menu.aboutToShow.connect(self._sync_tray)
         self.tray.setContextMenu(menu)
         self.tray.activated.connect(
             lambda reason: self._toggle_window() if reason == QSystemTrayIcon.Trigger else None
         )
         self.tray.show()
 
+    def _sync_tray(self):
+        """Updates the tray menu before it opens: show or hide the window."""
+        self.toggle_action.setText(tr("Hide TuxPad") if self.isVisible() else tr("Show TuxPad"))
+
+    def _autostart_entry(self, menu):
+        """Adds "Start at login" to the menu."""
+        action = menu.addAction(tr("Start at login"))
+        action.setCheckable(True)
+        action.setChecked(desktop_entry.autostart_enabled())
+        action.toggled.connect(self.set_autostart)
+        return action
+
+    def set_autostart(self, on):
+        """Switches autostart on or off and shows the actual state, also if it failed."""
+        try:
+            if on:
+                desktop_entry.enable_autostart()
+            else:
+                desktop_entry.disable_autostart()
+        except OSError as e:
+            QMessageBox.warning(self, APP_NAME, tr("Could not change the autostart: {error}", error=e))
+        for action in (self.autostart_action, self.tray_autostart):
+            if action is not None:
+                action.blockSignals(True)
+                action.setChecked(desktop_entry.autostart_enabled())
+                action.blockSignals(False)
+
     def _build_shortcuts(self):
         QShortcut(QKeySequence("Esc"), self, activated=self.player.stop_all)
         QShortcut(QKeySequence.Find, self, activated=lambda: (self.search.setFocus(), self.search.selectAll()))
 
     def set_theme(self, name):
-        """Saves and applies the theme. The system theme brings its own accent color."""
         self._set("theme", name)
-        self.accent_menu.setEnabled(name != "system")
         self.restyle()
 
     def set_accent(self, name):
         self._set("accent", name)
         self.restyle()
+
+    def _on_color_scheme(self, _scheme):
+        """Follows the system's light or dark mode when the theme is set to system."""
+        if self.settings["theme"] == "system":
+            self.restyle()
 
     def restyle(self):
         """Applies the theme and accent color and repaints what isn't styled by the stylesheet."""
@@ -770,7 +808,7 @@ class MainWindow(QMainWindow):
         if error:
             self.audio_status.setStyleSheet(f"color: {DANGER};")
         else:
-            self.audio_status.setStyleSheet(f"color: {colors['muted']};" if colors else "")
+            self.audio_status.setStyleSheet(f"color: {colors['muted']};")
 
     def _update_audio_status(self):
         """Shows how the sounds reach others right now, or what's missing for it."""
@@ -797,7 +835,7 @@ class MainWindow(QMainWindow):
                 )
             )
             colors = colors_for(self.settings["theme"], self.settings["accent"])
-            self.audio_status.setStyleSheet(f"color: {colors['muted']};" if colors else "")
+            self.audio_status.setStyleSheet(f"color: {colors['muted']};")
         else:
             self.audio_status.setText("⚠  " + (self.router.error or tr("Audio routing is not active")))
             self.audio_status.setStyleSheet(f"color: {DANGER};")
@@ -974,7 +1012,7 @@ class MainWindow(QMainWindow):
         counts = {}
         for s in self.sounds:
             counts[s["category"]] = counts.get(s["category"], 0) + 1
-        accent = (colors_for(self.settings["theme"], self.settings["accent"]) or colors_for("dark"))["accent"]
+        accent = colors_for(self.settings["theme"], self.settings["accent"])["accent"]
 
         entries = [(tr("All sounds"), ALL, len(self.sounds), accent, "🗂️")]
         if names and counts.get(""):

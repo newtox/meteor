@@ -8,7 +8,7 @@ from PySide6.QtCore import QCoreApplication, QTimer
 from PySide6.QtNetwork import QLocalSocket
 from PySide6.QtWidgets import QApplication
 
-from . import __version__, legacy, updater
+from . import __version__, desktop_entry, legacy, updater
 from .config import load_settings
 from .constants import APP_ID, APP_NAME
 from .i18n import set_language, tr
@@ -21,6 +21,8 @@ def build_parser():
         description=tr("Soundboard for Linux with a virtual microphone. Starts the GUI when called without arguments."),
     )
     parser.add_argument("--version", action="version", version=f"{APP_NAME} {__version__}")
+    parser.add_argument("--minimized", action="store_true",
+                        help=tr("start hidden in the system tray, e.g. when starting at login"))
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--play", type=int, metavar="NR", help=tr("play the sound with this number"))
     group.add_argument("--play-title", metavar="TEXT", help=tr("play a sound by its title"))
@@ -69,9 +71,10 @@ def wait_for_handover(seconds=2.5):
     return False
 
 
-def run_gui():
+def run_gui(minimized=False):
     """Starts the window, unless an instance is already running. That one is shown instead,
-    or quits if this is a newer version. After an update the new AppImage is started in place of this one.
+    or quits if this is a newer version. With minimized, only
+    the tray icon shows up. After an update the new AppImage is started in place of this one.
     """
     from .ui import MainWindow
     from .ui.widgets import ICON_PATH
@@ -87,7 +90,9 @@ def run_gui():
     if os.environ.get("APPIMAGE"):
         legacy.take_over_menu_entry(os.environ["APPIMAGE"], ICON_PATH)
     window = MainWindow()
-    window.show()
+    desktop_entry.refresh_autostart()
+    if window.tray is None or not minimized:
+        window.show()
     app.aboutToQuit.connect(window.cleanup)
     signal.signal(signal.SIGINT, lambda *_: window.quit_app())
     signal.signal(signal.SIGTERM, lambda *_: window.quit_app())
@@ -112,4 +117,4 @@ def main():
     legacy.stop_old_version()
     if legacy.take_over_config():
         set_language(load_settings().get("language"))
-    return run_gui()
+    return run_gui(args.minimized)

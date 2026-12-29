@@ -1,6 +1,7 @@
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 from . import __version__
@@ -70,14 +71,91 @@ def install(exec_path, icon_source):
     return entry_path()
 
 
-def retarget(old, new):
-    """Points the menu entry to the new path, e.g. after an update renamed the AppImage."""
-    if is_installed(old):
-        entry_path().write_text(render(new), "utf-8")
-        _refresh()
-
-
 def remove():
     for path in (entry_path(), icon_path()):
         path.unlink(missing_ok=True)
     _refresh()
+
+
+def retarget(old, new):
+    """Points the menu and autostart entries to the new path, e.g. after an update renamed the AppImage."""
+    if is_installed(old):
+        entry_path().write_text(render(new), "utf-8")
+        _refresh()
+    try:
+        autostart = autostart_path().read_text("utf-8")
+    except OSError:
+        return
+    if quote_exec(old) in autostart:
+        enable_autostart([str(new)])
+
+
+def config_home():
+    return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+
+
+def autostart_path():
+    return config_home() / "autostart" / f"{APP_ID}.desktop"
+
+
+def launch_command():
+    """The command that starts this TuxPad: the AppImage, the installed program,
+    or Python with this source folder.
+    """
+    appimage = os.environ.get("APPIMAGE")
+    if appimage:
+        return [appimage]
+    installed = shutil.which(APP_ID)
+    if installed:
+        return [installed]
+    source = Path(__file__).resolve().parent.parent
+    return ["env", f"PYTHONPATH={source}", sys.executable, "-m", APP_ID]
+
+
+def render_autostart(command):
+    """The content of the autostart entry. It starts minimized to the tray, after the panel is up."""
+    return "\n".join([
+        "[Desktop Entry]",
+        "Type=Application",
+        f"Name={APP_NAME}",
+        "Comment=Soundboard with a virtual microphone",
+        "Comment[de]=Soundboard mit virtuellem Mikrofon",
+        "Exec=" + " ".join(quote_exec(part) for part in command) + " --minimized",
+        f"Icon={APP_ID}",
+        "Terminal=false",
+        "StartupNotify=false",
+        "X-GNOME-Autostart-enabled=true",
+        "X-GNOME-Autostart-Delay=3",
+        "X-KDE-autostart-after=panel",
+        "",
+    ])
+
+
+def autostart_enabled():
+    return autostart_path().is_file()
+
+
+def enable_autostart(command=None):
+    """Starts TuxPad at login, with the given command or the current one."""
+    path = autostart_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(render_autostart(command or launch_command()), "utf-8")
+    return path
+
+
+def disable_autostart():
+    autostart_path().unlink(missing_ok=True)
+
+
+def refresh_autostart():
+    """Updates the autostart entry if the program has moved. Returns whether it changed."""
+    if not autostart_enabled():
+        return False
+    wanted = render_autostart(launch_command())
+    try:
+        if autostart_path().read_text("utf-8") == wanted:
+            return False
+    except OSError:
+        pass
+    enable_autostart()
+    return True

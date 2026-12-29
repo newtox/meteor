@@ -27,7 +27,7 @@ A soundboard for Linux and an alternative to Soundpad. It plays sounds through a
 - Command line control for hotkeys on other desktops and for scripts
 - Dark, light and system theme with four accent colors
 - English and German interface
-- Tray icon (optionally minimize to tray on close)
+- Start at login, tray icon (optionally minimize to tray on close)
 - **Updates itself**: the AppImage finds new releases and installs them with one click
 
 ## Requirements
@@ -215,7 +215,7 @@ Inside the window: **Enter/double-click** play, **Esc** stop, **F2** rename, **D
 
 ## Updates
 
-The AppImage checks GitHub for a new release a few seconds after it starts. If there is one, it asks whether to install it: TuxPad downloads the new AppImage, checks it against the release checksum, replaces the old file and restarts. If the file name contains the version, the new file gets the new version in its name and the menu entry is moved to it.
+The AppImage checks GitHub for a new release a few seconds after it starts. If there is one, it asks whether to install it: TuxPad downloads the new AppImage, checks it against the release checksum, replaces the old file and restarts. If the file name contains the version, the new file gets the new version in its name and the menu entry and the autostart entry are moved to it.
 
 - *Help → Check for updates …* checks right away
 - *Help → Check for updates at start* turns the automatic check off
@@ -227,6 +227,10 @@ The AppImage checks GitHub for a new release a few seconds after it starts. If t
 ## Language and theme
 
 Switch both under *View*. The default language is English; changing it requires a restart (the app offers to do that for you).
+
+## Autostart and tray
+
+*File → Start at login* (also in the tray menu) starts TuxPad hidden in the tray when you log in. *View → Minimize to tray on close* keeps it running when you close the window. `tuxpad --minimized` starts it hidden by hand.
 
 ## Files
 

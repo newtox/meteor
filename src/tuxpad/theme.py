@@ -1,5 +1,6 @@
 from string import Template
 
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QPalette
 from PySide6.QtWidgets import QApplication, QStyleFactory
 
@@ -101,8 +102,6 @@ QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::su
 QToolTip { background: $base; color: $text; border: 1px solid $accent; border-radius: 6px; padding: 4px; }
 """)
 
-_original = {}
-
 
 def _palette(colors):
     """Builds the Qt palette for the theme's colors, with muted text for disabled widgets."""
@@ -130,24 +129,29 @@ def _palette(colors):
     return p
 
 
+def resolve_theme(name):
+    """The theme to use: dark or light as named, or for system the desktop's color scheme.
+    Falls back to dark if Qt can't tell.
+    """
+    if name in THEMES:
+        return name
+    app = QApplication.instance()
+    hints = app.styleHints() if app is not None else None
+    if not hasattr(hints, "colorScheme"):
+        return "dark"
+    return "light" if hints.colorScheme() == Qt.ColorScheme.Light else "dark"
+
+
 def colors_for(name, accent=DEFAULT_ACCENT):
-    """The colors of the theme with the accent, or None for the system theme."""
-    return THEMES[name] | accent_colors(accent, name) if name in THEMES else None
+    """The colors of the theme with the accent."""
+    theme = resolve_theme(name)
+    return THEMES[theme] | accent_colors(accent, theme)
 
 
 def apply_theme(name, accent=DEFAULT_ACCENT):
-    """Applies a theme and accent color to the whole app. Unknown names, like "system",
-    restore the original Qt style and palette."""
+    """Applies the theme and the accent color to the palette and the stylesheet of the whole app."""
     app = QApplication.instance()
-    if not _original:
-        _original["style"] = app.style().name()
-        _original["palette"] = QPalette(app.palette())
     colors = colors_for(name, accent)
-    if colors is None:
-        app.setStyleSheet("")
-        app.setStyle(QStyleFactory.create(_original["style"]))
-        app.setPalette(_original["palette"])
-        return
     app.setStyle(QStyleFactory.create("Fusion"))
     app.setPalette(_palette(colors))
     app.setStyleSheet(STYLESHEET.substitute(colors, danger=DANGER))

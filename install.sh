@@ -10,7 +10,7 @@ OLD_BIN="$HOME/.local/bin/soundpad_linux"
 
 if [ "$1" = "--uninstall" ]; then
     pkill -f "python3 -m tuxpad" 2>/dev/null || true
-    rm -rf "$APP_DIR" "$BIN" "$DESKTOP" "$ICON"
+    rm -rf "$APP_DIR" "$BIN" "$DESKTOP" "$ICON" "$HOME/.config/autostart/tuxpad.desktop"
     [ -L "$OLD_BIN" ] && rm -f "$OLD_BIN"
     echo "TuxPad removed. Your settings are kept in ~/.config/tuxpad"
     exit 0
