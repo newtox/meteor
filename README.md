@@ -121,7 +121,7 @@ Under the hood each sound is played with `pw-cat` without a target and then link
 
 ### EasyEffects
 
-Choose "Easy Effects Source" as the microphone. It is picked automatically on first start if EasyEffects is running. If you start EasyEffects after Soundpad_Linux, click **Reconnect**.
+Choose "Easy Effects Source" as the microphone. It is picked automatically on first start if EasyEffects is running. Devices that appear later, such as EasyEffects or TuxMeeter, are found and connected by themselves.
 
 ### Tips
 
@@ -270,6 +270,7 @@ src/soundpad_linux/
 ├── backup.py           backup and restore as zip
 ├── desktop_entry.py    application menu entry for the AppImage
 ├── audio.py            virtual microphone via pactl (PipeWire/PulseAudio)
+├── devices.py          notices when audio devices appear or disappear
 ├── pwgraph.py          inject mode: reading the PipeWire graph and linking ports
 ├── player.py           playback via ffmpeg + pacat
 ├── recorder.py         recording via parec + ffmpeg

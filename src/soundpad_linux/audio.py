@@ -9,6 +9,7 @@ from .i18n import tr
 class AudioRouter:
     def __init__(self):
         self.modules = {}
+        self.present = {"sinks": {}, "sources": {}}
         self.ready = False
         self.error = ""
 
@@ -24,13 +25,24 @@ class AudioRouter:
     def available():
         return shutil.which("pactl") is not None
 
+    def _own_modules(self):
+        """The indexes of all loaded modules that belong to Soundpad_Linux."""
+        r = self.pactl("list", "modules", "short")
+        rows = [line.split("\t") for line in r.stdout.splitlines()]
+        return [row[0] for row in rows if len(row) >= 3 and (MIX_SINK in row[2] or VIRTUAL_MIC in row[2])]
+
     def cleanup_stale(self):
         """Removes our modules left over from a crash or a previous run."""
-        r = self.pactl("list", "modules", "short")
-        for line in r.stdout.splitlines():
-            parts = line.split("\t")
-            if len(parts) >= 3 and (MIX_SINK in parts[2] or VIRTUAL_MIC in parts[2]):
-                self.pactl("unload-module", parts[0])
+        for index in self._own_modules():
+            self.pactl("unload-module", index)
+
+    def _unload(self, role):
+        """Unloads the module with this role, if it's still there."""
+        index = self.modules.pop(role, None)
+        # The loop ends by itself when its microphone disappears, and PipeWire gives its index to the
+        # next module, which may belong to another program.
+        if index and index in self._own_modules():
+            self.pactl("unload-module", index)
 
     def _load(self, role, *args):
         """Loads a PulseAudio module and remembers its index under the role, to unload it later.
@@ -76,10 +88,14 @@ class AudioRouter:
         """Loops the real microphone into the mix, so others hear you and the sounds.
         Without a source the loop is only removed. Returns False if the loop couldn't be created.
         """
-        if "loop" in self.modules:
-            self.pactl("unload-module", self.modules.pop("loop"))
+        self._unload("loop")
         if not self.ready or not source:
             return True
+        if self.is_missing("sources", source):
+            # PipeWire would take the default microphone instead.
+            self.error = tr("Microphone '{source}' isn't there right now. It's connected as soon as it appears.",
+                            source=source)
+            return False
         try:
             self._load(
                 "loop", "module-loopback", f"source={source}", f"sink={MIX_SINK}",
@@ -93,31 +109,41 @@ class AudioRouter:
     def teardown(self):
         """Removes the loop, the virtual microphone and the mix sink."""
         for role in ("loop", "source", "sink"):
-            idx = self.modules.pop(role, None)
-            if idx:
-                self.pactl("unload-module", idx)
+            self._unload(role)
         self.modules.clear()
         self.ready = False
 
     def list_devices(self, kind):
         """The sinks or sources as (name, description), without our own devices.
-        Falls back to the short list if pactl can't output JSON.
+        Falls back to the short list if pactl can't output JSON. Also remembers the indexes of all devices,
+        because a device that was closed and opened again has the same name but another index.
         """
         own = {MIX_SINK, f"{MIX_SINK}.monitor", VIRTUAL_MIC}
         result = []
+        present = {}
         r = self.pactl("-f", "json", "list", kind)
         try:
             for d in json.loads(r.stdout):
                 name = d.get("name")
+                present[name] = str(d.get("index"))
                 if name and name not in own:
                     result.append((name, d.get("description") or name))
         except (ValueError, TypeError):
             r = self.pactl("list", kind, "short")
             for line in r.stdout.splitlines():
                 parts = line.split("\t")
-                if len(parts) > 1 and parts[1] not in own:
-                    result.append((parts[1], parts[1]))
+                if len(parts) > 1:
+                    present[parts[1]] = parts[0]
+                    if parts[1] not in own:
+                        result.append((parts[1], parts[1]))
+        self.present[kind] = present
         return result
+
+    def is_missing(self, kind, name):
+        """Whether the chosen device wasn't there when the devices were last listed.
+        False if there is no list, e.g. because pactl didn't answer.
+        """
+        return bool(self.present[kind]) and not name.startswith("@") and name not in self.present[kind]
 
     def default_source(self):
         """The default microphone, or None if it's our own virtual microphone."""

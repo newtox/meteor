@@ -49,6 +49,7 @@ from ..constants import (
     ROUTING_VIRTUAL,
     VIRTUAL_MIC_LABEL,
 )
+from ..devices import DeviceWatcher
 from ..files import move_to_category, move_to_trash, remove_empty_dir, rename_file
 from ..i18n import available_languages, tr
 from ..ipc import CommandServer
@@ -151,6 +152,10 @@ class MainWindow(QMainWindow):
         self.apply_icons()
         self._set_start_size()
         self._init_audio()
+        self.devices = DeviceWatcher(self)
+        self.devices.changed.connect(self._on_devices_changed)
+        if self.router.available():
+            self.devices.start()
         self._refresh_categories()
         self._probe_unknown()
         self._sync_hotkeys()
@@ -669,6 +674,25 @@ class MainWindow(QMainWindow):
         self.sink_combo.setCurrentIndex(max(self.sink_combo.findData(sink), 0))
         self.sink_combo.setEnabled(self.monitor_check.isChecked())
 
+    def _on_devices_changed(self):
+        """Updates the lists when a device appeared or disappeared, and connects the microphone again
+        if it came back, e.g. after TuxMeeter was restarted.
+        """
+        if any(combo.view().isVisible() for combo in (self.mic_combo, self.sink_combo)):
+            self.devices.pending.start()
+            return
+        mic = self.settings["mic"] or ""
+        before = self.router.present["sources"].get(mic)
+        self._fill_devices()
+        if self._injecting():
+            self._update_audio_status()
+            return
+        if self.router.is_missing("sinks", MIX_SINK):
+            self.router.ready = False
+            self._apply_routing()
+        elif self.router.present["sources"].get(mic) != before:
+            self._apply_routing()
+
     def _reset_refresh_button(self):
         self.refresh_button.setText(tr("Reconnect"))
         self.refresh_button.setStyleSheet("")
@@ -843,7 +867,15 @@ class MainWindow(QMainWindow):
                 targets.append(("sink", MIX_SINK, vol_others))
         if self.settings["monitor_enabled"] or only_self:
             vol = self.settings["vol_self"] / 100 or (0.6 if only_self else 0)
-            targets.append(("sink", self.settings["monitor_sink"] or DEFAULT_SINK, vol))
+            sink = self.settings["monitor_sink"] or DEFAULT_SINK
+            if self.router.is_missing("sinks", sink):
+                # PipeWire would play it on the default output instead.
+                self.statusBar().showMessage(
+                    tr("»{sink}« isn't there right now, so you don't hear the sound yourself.", sink=sink), 5000)
+                if not targets:
+                    return
+            else:
+                targets.append(("sink", sink, vol))
         if not self.player.play(sound, targets, self.settings["overlap"]):
             self.statusBar().showMessage(tr("No active output (volumes at 0 or routing disabled)."), 5000)
             return
@@ -1614,6 +1646,7 @@ class MainWindow(QMainWindow):
         self.cleaned_up = True
         if self.record_dialog is not None:
             self.record_dialog.shutdown()
+        self.devices.stop()
         self.player.stop_all()
         self.router.teardown()
         self.save_timer.stop()
