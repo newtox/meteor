@@ -30,6 +30,14 @@ A soundboard for Linux and an alternative to Soundpad. It plays sounds through a
 - Start at login, tray icon (optionally minimize to tray on close)
 - **Updates itself**: the AppImage finds new releases and installs them with one click
 
+## Related programs
+
+Meteor works on its own, but it is part of a set of programs for streaming on Linux:
+
+- [Orbit](https://github.com/newtox/orbit): recording and streaming with scenes, like OBS
+- [Equinox](https://github.com/newtox/equinox): an audio mixer with virtual inputs and outputs, like Voicemeeter
+- [Rover](https://github.com/newtox/rover): your phone as a stream deck that controls the other three
+
 ## Requirements
 
 - Linux (Windows and macOS are not supported) with PipeWire (incl. `pipewire-pulse`) or PulseAudio
@@ -136,8 +144,8 @@ Choose "Easy Effects Source" as the microphone. It is picked automatically on fi
 
 ### Tips
 
-- Discord's own noise suppression (Krisp) can filter out sound effects. If sounds are cut off or very quiet for others, turn it off in Discord and use EasyEffects for noise reduction instead.
-- If nothing arrives, check the status line at the bottom of the window and click **Reconnect**.
+- Discord's own noise suppression (Krisp) can filter out sound effects. If sounds are cut off or very quiet for others, turn it off in Discord and use EasyEffects for noise reduction instead
+- If nothing arrives, check the status line at the bottom of the window and click **Reconnect**
 
 ## Importing a Soundpad list
 
