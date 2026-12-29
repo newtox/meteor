@@ -5,6 +5,7 @@ from PySide6.QtCore import QAbstractTableModel, QByteArray, QMimeData, QModelInd
 from PySide6.QtGui import QColor, QFont
 
 from .i18n import tr
+from .kde_shortcuts import key_label
 from .theme import MISSING
 from .util import fmt_duration
 
@@ -12,10 +13,12 @@ SORT_ROLE = Qt.UserRole + 1
 SOUND_IDS_MIME = "application/x-soundpad-linux-ids"
 MISSING_COLOR = QColor(MISSING)
 CATEGORY_COLUMN = 2
+HOTKEY_COLUMN = 5
+COLUMNS = 6
 
 
 def column_titles():
-    return [tr("No."), tr("Title"), tr("Category"), tr("Duration"), tr("Played")]
+    return [tr("No."), tr("Title"), tr("Category"), tr("Duration"), tr("Played"), tr("Hotkey")]
 
 
 def encode_ids(ids):
@@ -50,7 +53,7 @@ class SoundModel(QAbstractTableModel):
         return 0 if parent.isValid() else len(self.sounds)
 
     def columnCount(self, parent=QModelIndex()):
-        return 0 if parent.isValid() else 5
+        return 0 if parent.isValid() else COLUMNS
 
     def headerData(self, section, orientation, role=Qt.DisplayRole):
         if orientation == Qt.Horizontal and role == Qt.DisplayRole:
@@ -66,6 +69,7 @@ class SoundModel(QAbstractTableModel):
             s["category"],
             fmt_duration(s.get("duration")),
             str(s.get("plays", 0)),
+            key_label(s.get("hotkey")),
         )[col]
 
     @staticmethod
@@ -77,6 +81,8 @@ class SoundModel(QAbstractTableModel):
             s["category"].lower(),
             s.get("duration") or 0.0,
             s.get("plays", 0),
+            # Sounds without a hotkey come last.
+            (s.get("hotkey") or "\uffff").lower(),
         )[col]
 
     def data(self, index, role=Qt.DisplayRole):
@@ -154,7 +160,7 @@ class SoundModel(QAbstractTableModel):
     def update_row(self, row):
         """Redraws the row, e.g. when its sound starts or stops playing."""
         if row >= 0:
-            self.dataChanged.emit(self.index(row, 0), self.index(row, 5 - 1))
+            self.dataChanged.emit(self.index(row, 0), self.index(row, COLUMNS - 1))
 
     def set_playing(self, ids):
         """Marks which sounds are playing and redraws only the rows that changed."""

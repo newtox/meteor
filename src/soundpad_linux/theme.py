@@ -45,6 +45,8 @@ QPushButton:hover { border-color: $accent; background: $hover; }
 QPushButton#primary { background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 $accent, stop:1 $accent2);
     color: white; border: none; font-weight: 700; padding: 7px 18px; }
 QPushButton#danger { background: $danger; color: white; border: none; font-weight: 700; padding: 7px 18px; }
+QPushButton#key { font-weight: 600; }
+QPushButton#key:focus { border-color: $accent; }
 QPushButton#swatch { border: 2px solid transparent; border-radius: 13px; padding: 0; }
 QPushButton#swatch:checked { border: 3px solid $text; }
 QPushButton#emoji { background: $base; border: 1px solid $border; border-radius: 8px; padding: 0; font-size: 18px; }

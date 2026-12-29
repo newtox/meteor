@@ -21,7 +21,8 @@ A soundboard for Linux and an alternative to Soundpad. It plays sounds through a
 - Separate volume for others and for yourself, optional self-monitoring on any output device
 - "Play only for me" to preview sounds
 - **Recording**: capture whatever plays on an output (e.g. a YouTube video), a microphone or a single app and save it as MP3, OGG or WAV, straight into your sound list
-- Command line control for global hotkeys (works on Wayland too)
+- Global hotkeys for sounds, set right in the app on KDE Plasma (works on Wayland too)
+- Command line control for hotkeys on other desktops and for scripts
 - Dark, light and system theme
 - English and German interface
 - Tray icon (optionally minimize to tray on close)
@@ -32,7 +33,7 @@ A soundboard for Linux and an alternative to Soundpad. It plays sounds through a
 - Linux (Windows and macOS are not supported) with PipeWire (incl. `pipewire-pulse`) or PulseAudio
 - `ffmpeg`/`ffprobe` and `pactl`/`pacat` (package `pulseaudio-utils`)
 - for inject mode: `pw-dump`, `pw-link`, `pw-cat` (package `pipewire-utils`, PipeWire only)
-- Python ≥ 3.10 with PySide6 – only when not using the AppImage
+- Python ≥ 3.10 with PySide6 and jeepney – only when not using the AppImage
 
 These audio tools are part of most desktop installations. If something is missing, the app tells you on startup. On Fedora/Nobara:
 
@@ -181,7 +182,9 @@ Renaming a sound (F2 or right-click → *Rename*) also renames its file, e.g. `R
 
 ## Hotkeys
 
-Global hotkeys are set up in your desktop environment. In KDE Plasma go to *System Settings → Keyboard → Shortcuts → Add New → Command or Script* and use:
+**KDE Plasma**: right-click a sound → *Set hotkey …*, click the key and press the new combination. If the key is taken, you are told by what. Hotkeys for *Stop all*, a random sound and recording are under *Playback → Hotkeys …*. They work while a game or another window has the focus, on Wayland too, as long as Soundpad_Linux is running. The *Hotkey* column shows which sound has which key, and backups include them.
+
+**Other desktops** and scripts: set up a shortcut in your desktop environment that runs one of these commands:
 
 ```bash
 soundpad_linux --play 12          # sound no. 12
@@ -193,7 +196,7 @@ soundpad_linux --record           # start or stop a recording
 
 With the AppImage, use the path to the AppImage instead of `soundpad_linux`, e.g. `/home/you/Apps/Soundpad_Linux-0.3.0-x86_64.AppImage --play 12`.
 
-Right-click a sound → *Copy hotkey command* puts the matching command on your clipboard – including the right path when running as AppImage.
+On other desktops, right-click a sound → *Copy hotkey command* puts the matching command on your clipboard – including the right path when running as AppImage.
 
 Inside the window: **Enter/double-click** play, **Esc** stop, **F2** rename, **Del** remove, **Shift+Del** delete from disk, **Ctrl+F** search (Enter in the search box plays the first match), **Ctrl+R** random sound, **Ctrl+Shift+R** recorder.
 
@@ -268,6 +271,7 @@ src/soundpad_linux/
 ├── pwgraph.py          inject mode: reading the PipeWire graph and linking ports
 ├── player.py           playback via ffmpeg + pacat
 ├── recorder.py         recording via parec + ffmpeg
+├── kde_shortcuts.py    global hotkeys through KDE's shortcut service
 ├── ipc.py              controlling a running instance (hotkey commands)
 ├── updater.py          update check and AppImage self-update
 ├── models.py           table model and filter

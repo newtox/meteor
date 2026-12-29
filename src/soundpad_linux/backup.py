@@ -74,7 +74,7 @@ def create_backup(path, settings, sounds, categories, progress=None, cancelled=N
             files[src] = f"{SOUND_DIR}{len(files) + 1:05d}_{safe_name(src)}"
         elif src not in files:
             missing.append(s)
-        entries.append({k: s.get(k) for k in ("title", "category", "duration", "plays")}
+        entries.append({k: s.get(k) for k in ("title", "category", "duration", "plays", "hotkey")}
                        | {"file": files.get(src), "path": src})
     manifest = {
         "format": FORMAT,
@@ -131,6 +131,7 @@ def read_backup(path):
             "category": str(raw.get("category") or ""),
             "duration": raw.get("duration") if isinstance(raw.get("duration"), (int, float)) else None,
             "plays": raw.get("plays") if isinstance(raw.get("plays"), int) else 0,
+            "hotkey": raw["hotkey"] if isinstance(raw.get("hotkey"), str) else "",
             "file": member,
             "path": str(raw.get("path") or ""),
         })
@@ -224,5 +225,6 @@ def restore_files(path, backup, folder, progress=None, cancelled=None, icon_dir=
         if not file_path:
             continue
         items.append({"title": s["title"] or Path(file_path).stem, "path": file_path, "category": s["category"],
-                      "duration": s["duration"], "plays": s["plays"]})
+                      "duration": s["duration"], "plays": s["plays"],
+                      "hotkey": s["hotkey"]})
     return items

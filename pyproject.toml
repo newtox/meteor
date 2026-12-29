@@ -10,7 +10,7 @@ readme = "README.md"
 license = "CC-BY-NC-SA-4.0"
 authors = [{ name = "Justin", email = "justin.lys26@gmail.com" }]
 requires-python = ">=3.10"
-dependencies = ["PySide6-Essentials>=6.5"]
+dependencies = ["PySide6-Essentials>=6.5", "jeepney>=0.8"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: POSIX :: Linux",

@@ -32,6 +32,7 @@ DEFAULT_SETTINGS = {
     "record_format": "mp3",
     "record_trim": True,
     "record_add": True,
+    "hotkeys": {},
 }
 
 
@@ -52,6 +53,7 @@ def _normalize_sound(raw):
         "category": raw.get("category") or "",
         "duration": raw.get("duration"),
         "plays": to_int(raw.get("plays")),
+        "hotkey": raw["hotkey"] if isinstance(raw.get("hotkey"), str) else "",
     }
 
 

@@ -19,6 +19,7 @@ command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || pkgs+=(ffmpeg)
 command -v pactl  >/dev/null && command -v pacat   >/dev/null || pkgs+=(pulseaudio-utils)
 command -v pw-cat >/dev/null && command -v pw-link >/dev/null && command -v pw-dump >/dev/null || pkgs+=(pipewire-utils)
 python3 -c "import PySide6" 2>/dev/null || pkgs+=(python3-pyside6)
+python3 -c "import jeepney" 2>/dev/null || pkgs+=(python3-jeepney)
 
 if [ ${#pkgs[@]} -gt 0 ]; then
     echo "Missing packages: ${pkgs[*]}"

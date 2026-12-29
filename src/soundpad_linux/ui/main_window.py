@@ -52,7 +52,8 @@ from ..constants import (
 from ..files import move_to_category, move_to_trash, remove_empty_dir, rename_file
 from ..i18n import available_languages, tr
 from ..ipc import CommandServer
-from ..models import CATEGORY_COLUMN, FilterProxy, SoundModel
+from ..kde_shortcuts import KdeShortcuts
+from ..models import CATEGORY_COLUMN, HOTKEY_COLUMN, FilterProxy, SoundModel
 from ..player import Player, Prober
 from ..spl import is_windows_path, parse_spl, parse_spl_styles, resolve_missing, write_spl
 from ..theme import DANGER, apply_theme, colors_for
@@ -61,6 +62,7 @@ from .backup_ui import BackupActions
 from .category_dialog import CategoryDialog
 from .delegates import CategoryChipDelegate, CategoryListDelegate
 from .emoji import emoji_icon
+from .hotkey_dialog import HotkeyDialog
 from .icons import icon, pixmap
 from .locate import install_path, reveal, show_location_label
 from .record_dialog import RecordDialog
@@ -118,6 +120,10 @@ class MainWindow(QMainWindow):
         self.updater = Updater(self)
         self.backups = BackupActions(self)
         self.record_dialog = None
+        self.shortcuts = KdeShortcuts(self)
+        self.shortcuts.pressed.connect(self._on_hotkey)
+        self.shortcuts.changed.connect(self._on_hotkey_changed)
+        self.hotkey_recorder = None
 
         self.setWindowTitle(APP_NAME)
         self.setWindowIcon(app_icon())
@@ -146,6 +152,7 @@ class MainWindow(QMainWindow):
         self._init_audio()
         self._refresh_categories()
         self._probe_unknown()
+        self._sync_hotkeys()
         QTimer.singleShot(800, self._offer_app_menu)
         if self.settings["update_check"]:
             QTimer.singleShot(8000, lambda: self.updater.check_now(manual=False))
@@ -217,6 +224,9 @@ class MainWindow(QMainWindow):
         self._action(tr("Play selected"), self.play_selected, None, m, "play")
         self._action(tr("Play random sound"), self.play_random, "Ctrl+R", m, "random")
         self._action(tr("Stop all"), self.player.stop_all, None, m, "stop")
+        if self.shortcuts.available:
+            m.addSeparator()
+            self._action(tr("Hotkeys …"), self.show_hotkeys, None, m, "keyboard")
 
         m = bar.addMenu(tr("&View"))
         theme_menu = m.addMenu(tr("Theme"))
@@ -347,9 +357,10 @@ class MainWindow(QMainWindow):
         hh = self.table.horizontalHeader()
         hh.setHighlightSections(False)
         hh.setSectionResizeMode(1, QHeaderView.Stretch)
-        for col, width in ((0, 60), (2, 170), (3, 80), (4, 80)):
+        for col, width in ((0, 60), (2, 170), (3, 80), (4, 80), (HOTKEY_COLUMN, 130)):
             hh.setSectionResizeMode(col, QHeaderView.Interactive)
             self.table.setColumnWidth(col, width)
+        self.table.setColumnHidden(HOTKEY_COLUMN, not self.shortcuts.available)
         self.table.doubleClicked.connect(lambda _i: self.play_selected())
         self.table.playRequested.connect(self.play_selected)
         self.table.deleteRequested.connect(self.remove_selected)
@@ -749,6 +760,7 @@ class MainWindow(QMainWindow):
             save_config(self.settings, self.sounds, self.categories.data)
         except OSError as e:
             self.statusBar().showMessage(tr("Saving failed: {error}", error=e), 5000)
+        self._sync_hotkeys()
 
     def _on_edited(self):
         """A title or category was edited in the table: updates the category list and saves."""
@@ -1427,6 +1439,68 @@ class MainWindow(QMainWindow):
         QGuiApplication.clipboard().setText(cmd)
         self.statusBar().showMessage(tr("Copied: {cmd}", cmd=cmd), 6000)
 
+    def _general_hotkeys(self):
+        """The hotkeys that don't belong to a sound, with their names."""
+        return [("stop", tr("Stop all")), ("random", tr("Play random sound")), ("record", tr("Start/stop recording"))]
+
+    def show_hotkeys(self):
+        HotkeyDialog(self, tr("Hotkeys"), self._general_hotkeys()).exec()
+
+    def _edit_hotkey(self, s):
+        HotkeyDialog(self, tr("Set hotkey"), [(f"play-{s['id']}", s["title"])]).exec()
+
+    def _hotkey_sound(self, hid):
+        """The sound a hotkey ID like "play-12" belongs to, or None."""
+        return self._by_id(hid[len("play-"):]) if hid.startswith("play-") else None
+
+    def hotkey(self, hid):
+        """The key of a hotkey, e.g. "Ctrl+F5". Empty if it has none."""
+        s = self._hotkey_sound(hid)
+        return s.get("hotkey", "") if s else self.settings["hotkeys"].get(hid, "")
+
+    def hotkey_name(self, hid):
+        s = self._hotkey_sound(hid)
+        return s["title"] if s else dict(self._general_hotkeys()).get(hid, hid)
+
+    def set_hotkey(self, hid, key):
+        """Stores the key of a hotkey and registers it."""
+        s = self._hotkey_sound(hid)
+        if s:
+            s["hotkey"] = key
+            self.model.update_row(self.model.row_of(s["id"]))
+        elif not hid.startswith("play-"):
+            self.settings["hotkeys"] = {**self.settings["hotkeys"], hid: key}
+        self._save_now()
+
+    def _sync_hotkeys(self):
+        """Registers the hotkeys of all sounds and actions, and mentions the ones another program took."""
+        wanted = {f"play-{s['id']}": (s["title"], s["hotkey"]) for s in self.sounds if s.get("hotkey")}
+        wanted |= {hid: (name, self.hotkey(hid)) for hid, name in self._general_hotkeys() if self.hotkey(hid)}
+        known = set(self.shortcuts.taken)
+        self.shortcuts.sync(wanted)
+        for hid, user in self.shortcuts.taken.items():
+            if hid not in known:
+                self.statusBar().showMessage("⚠  " + tr(
+                    "The hotkey of »{title}« is already used by: {name}", title=self.hotkey_name(hid), name=user), 8000)
+
+    def _on_hotkey(self, hid):
+        """Runs a pressed global hotkey. While a new key is recorded, it's only reported to the dialog."""
+        if self.hotkey_recorder is not None:
+            self.hotkey_recorder(hid)
+            return
+        s = self._hotkey_sound(hid)
+        self.handle_command({"cmd": "play", "id": s["id"]} if s else {"cmd": hid})
+
+    def _on_hotkey_changed(self, hid, key):
+        """Takes over a key that was changed in the system settings."""
+        s = self._hotkey_sound(hid)
+        if s:
+            s["hotkey"] = key
+            self.model.update_row(self.model.row_of(s["id"]))
+        else:
+            self.settings["hotkeys"] = {**self.settings["hotkeys"], hid: key}
+        self._schedule_save()
+
     def _open_folder(self, s):
         """Shows the sound file in the file manager, or its folder if the file is gone."""
         path = Path(s["path"])
@@ -1460,7 +1534,10 @@ class MainWindow(QMainWindow):
         self._category_submenu(m, sel)
         if single:
             m.addAction(icon("link"), tr("Relink file …"), lambda: self._relink(s))
-            m.addAction(icon("keyboard"), tr("Copy hotkey command"), lambda: self._copy_command(s))
+            if self.shortcuts.available:
+                m.addAction(icon("keyboard"), tr("Set hotkey …"), lambda: self._edit_hotkey(s))
+            else:
+                m.addAction(icon("keyboard"), tr("Copy hotkey command"), lambda: self._copy_command(s))
             m.addAction(icon("folder"), tr("Open folder"), lambda: self._open_folder(s))
         m.addSeparator()
         m.addAction(icon("delete"), tr("Remove  (Del)"), self.remove_selected)
@@ -1518,4 +1595,5 @@ class MainWindow(QMainWindow):
         self.router.teardown()
         self.save_timer.stop()
         self._save_now()
+        self.shortcuts.close()
         self.server.close()
