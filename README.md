@@ -194,6 +194,8 @@ soundpad_linux --stop             # stop everything
 soundpad_linux --record           # start or stop a recording
 ```
 
+Programs like [TuxDeck](https://github.com/newtox/tuxdeck) talk to the running Soundpad_Linux over the same local socket (`src/soundpad_linux/ipc.py`): every command is one line of JSON, and `{"cmd": "status", "sounds": true}` is answered with what's playing and the sound list.
+
 With the AppImage, use the path to the AppImage instead of `soundpad_linux`, e.g. `/home/you/Apps/Soundpad_Linux-0.3.0-x86_64.AppImage --play 12`.
 
 On other desktops, right-click a sound → *Copy hotkey command* puts the matching command on your clipboard – including the right path when running as AppImage.

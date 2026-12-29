@@ -24,6 +24,8 @@ def send_command(cmd, timeout_ms=500):
 
 class CommandServer(QObject):
     received = Signal(dict)
+    # Returns the answer to a {"cmd": "status"} request, set by the window.
+    status = None
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -54,5 +56,11 @@ class CommandServer(QObject):
                 cmd = json.loads(line.decode("utf-8"))
             except (ValueError, UnicodeDecodeError):
                 continue
-            if isinstance(cmd, dict):
+            if not isinstance(cmd, dict):
+                continue
+            if cmd.get("cmd") == "status":
+                answer = self.status(cmd) if self.status else {}
+                sock.write((json.dumps(answer) + "\n").encode("utf-8"))
+                sock.flush()
+            else:
                 self.received.emit(cmd)

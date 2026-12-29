@@ -143,6 +143,7 @@ class MainWindow(QMainWindow):
 
         self.server = CommandServer(self)
         self.server.received.connect(self.handle_command)
+        self.server.status = self.remote_status
         self.player.changed.connect(self._on_player_changed)
         self.player.notice.connect(lambda text: self.statusBar().showMessage("⚠  " + text, 6000))
         self.prober.probed.connect(self._on_probed)
@@ -541,7 +542,8 @@ class MainWindow(QMainWindow):
 
     def handle_command(self, cmd):
         """Runs a command from the command line or a second instance: play by number or title,
-        random, stop, record or show the window. A newer instance asking to show makes this one quit.
+        random, stop, record, hear the sounds yourself or show the window.
+        A newer instance asking to show makes this one quit.
 
         Args:
             cmd: The command with its "cmd" key and its arguments, see app.command_from_args().
@@ -564,11 +566,32 @@ class MainWindow(QMainWindow):
             self.player.stop_all()
         elif c == "record":
             self.toggle_recording()
+        elif c == "listen":
+            on = cmd.get("on")
+            self.monitor_check.setChecked(not self.monitor_check.isChecked() if on is None else bool(on))
         elif c == "show":
             if updater.is_newer(str(cmd.get("version", "0"))):
                 self.quit_app()
             else:
                 self._show_window()
+
+    def remote_status(self, cmd):
+        """The state for other programs like a stream deck: what's playing, whether a recording runs and
+        whether you hear the sounds yourself. With "sounds" set, also the sound list.
+        """
+        status = {
+            "version": __version__,
+            "playing": sorted(self.player.playing_ids()),
+            "recording": self.record_dialog is not None and self.record_dialog.is_recording(),
+            "listen": bool(self.settings["monitor_enabled"]),
+        }
+        if cmd.get("sounds"):
+            status["sounds"] = [
+                {"id": s["id"], "title": s["title"], "category": s["category"],
+                 "color": self.categories.color(s["category"]) if s["category"] else ""}
+                for s in self.sounds
+            ]
+        return status
 
     def _init_audio(self):
         """Warns about missing programs, fills the device lists, picks a microphone on the first start
