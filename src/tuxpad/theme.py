@@ -73,6 +73,8 @@ QProgressBar { background: $base; border: 1px solid $border; border-radius: 11px
     min-height: 24px; font-weight: 600; }
 QProgressBar::chunk { border-radius: 10px;
     background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 $accent, stop:1 $accent2); }
+/* Room for the whole handle. Qt only reserves space for its own, smaller one. */
+QSlider:horizontal { min-height: 22px; }
 QSlider::groove:horizontal { height: 6px; background: $border; border-radius: 3px; }
 QSlider::sub-page:horizontal { border-radius: 3px;
     background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 $accent, stop:1 $accent2); }
