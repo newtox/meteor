@@ -3,8 +3,8 @@ import zipfile
 
 import pytest
 
-from soundpad_linux import backup
-from soundpad_linux.categories import custom_icon_path, import_icon
+from tuxpad import backup
+from tuxpad.categories import custom_icon_path, import_icon
 
 
 def make_sounds(tmp_path):

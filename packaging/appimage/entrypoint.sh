@@ -1,4 +1,4 @@
-if [ -z "${SOUNDPAD_LINUX_KEEP_QT_THEME:-}" ]; then
+if [ -z "${TUXPAD_KEEP_QT_THEME:-}" ]; then
     export QT_QPA_PLATFORMTHEME=xdgdesktopportal
 fi
-exec {{ python-executable }} -s -m soundpad_linux "$@"
+exec {{ python-executable }} -s -m tuxpad "$@"

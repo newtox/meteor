@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from soundpad_linux import i18n
+from tuxpad import i18n
 
-SRC = Path(__file__).parent.parent / "src" / "soundpad_linux"
+SRC = Path(__file__).parent.parent / "src" / "tuxpad"
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
 
 

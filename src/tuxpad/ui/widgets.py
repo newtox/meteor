@@ -20,7 +20,7 @@ def app_icon():
     """The app icon: the bundled one, else the icon theme's, else a generic speaker."""
     if ICON_PATH.is_file():
         return QIcon(str(ICON_PATH))
-    icon = QIcon.fromTheme("soundpad_linux")
+    icon = QIcon.fromTheme("tuxpad")
     if icon.isNull():
         icon = QApplication.style().standardIcon(QStyle.SP_MediaVolume)
     return icon

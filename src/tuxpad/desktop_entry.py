@@ -38,7 +38,7 @@ def render(exec_path):
         f"Icon={APP_ID}",
         "Terminal=false",
         "Categories=AudioVideo;Audio;",
-        "Keywords=soundpad;soundboard;",
+        "Keywords=soundpad;soundpad_linux;soundboard;",
         f"StartupWMClass={APP_ID}",
         f"X-AppImage-Version={__version__}",
         "",
@@ -61,7 +61,7 @@ def _refresh():
 
 
 def install(exec_path, icon_source):
-    """Adds TuxMeeter to the app menu with its icon. Returns the path of the menu entry."""
+    """Adds TuxPad to the app menu with its icon. Returns the path of the menu entry."""
     icon_path().parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(icon_source, icon_path())
     entry_path().parent.mkdir(parents=True, exist_ok=True)

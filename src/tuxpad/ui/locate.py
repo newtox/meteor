@@ -7,7 +7,7 @@ from ..i18n import tr
 
 
 def install_path():
-    """Where TuxMeeter is installed: the AppImage file, or the source folder."""
+    """Where TuxPad is installed: the AppImage file, or the source folder."""
     appimage = os.environ.get("APPIMAGE")
     if appimage:
         return Path(appimage)

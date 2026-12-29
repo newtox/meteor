@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "soundpad_linux"
+name = "tuxpad"
 dynamic = ["version"]
 description = "Soundboard für Linux mit virtuellem Mikrofon und Import von Soundpad-Listen (.spl)"
 readme = "README.md"
@@ -22,20 +22,20 @@ classifiers = [
 dev = ["pytest>=8", "ruff>=0.6"]
 
 [project.urls]
-Homepage = "https://github.com/newtox/soundpad_linux"
-Issues = "https://github.com/newtox/soundpad_linux/issues"
+Homepage = "https://github.com/newtox/tuxpad"
+Issues = "https://github.com/newtox/tuxpad/issues"
 
 [project.gui-scripts]
-soundpad_linux = "soundpad_linux.app:main"
+tuxpad = "tuxpad.app:main"
 
 [tool.setuptools.dynamic]
-version = { attr = "soundpad_linux.__version__" }
+version = { attr = "tuxpad.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-soundpad_linux = ["locales/*.json", "resources/*.png", "resources/emoji/*.svg", "resources/emoji/*.md"]
+tuxpad = ["locales/*.json", "resources/*.png", "resources/emoji/*.svg", "resources/emoji/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

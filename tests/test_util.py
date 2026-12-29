@@ -1,6 +1,6 @@
 import pytest
 
-from soundpad_linux.util import fmt_duration, parse_duration
+from tuxpad.util import fmt_duration, parse_duration
 
 
 @pytest.mark.parametrize(

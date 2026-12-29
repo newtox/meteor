@@ -6,6 +6,7 @@ from PySide6.QtGui import QKeySequence
 
 from .constants import APP_ID, APP_NAME
 from .i18n import tr
+from .legacy import OLD_IDS
 
 try:
     from jeepney import DBusAddress, DBusErrorResponse, MatchRule, message_bus, new_method_call
@@ -81,9 +82,10 @@ class KdeShortcuts(QObject):
             bus.AddMatch(rule)
             # The signals carry the service's unique name as sender, which the filter doesn't know.
             self.conn.filter(MatchRule(type="signal", interface=interface, member=member), queue=self.signals)
-        # Hotkeys left over from sounds that were removed while KDE wasn't reachable.
-        for action in self._call("allActionsForComponent", "as", [APP_ID, "", "", ""]):
-            self._call("unregister", "ss", APP_ID, action[1])
+        # Hotkeys left over from sounds that were removed while KDE wasn't reachable, or from the old name.
+        for component in (APP_ID, OLD_IDS[0]):
+            for action in self._call("allActionsForComponent", "as", [component, "", "", ""]):
+                self._call("unregister", "ss", component, action[1])
         self.notifier = QSocketNotifier(self.conn.sock.fileno(), QSocketNotifier.Read, self)
         self.notifier.activated.connect(self._receive)
 
@@ -164,7 +166,7 @@ class KdeShortcuts(QObject):
         self._deliver()
 
     def close(self):
-        """Releases the hotkeys, so other programs get the keys while Soundpad_Linux isn't running."""
+        """Releases the hotkeys, so other programs get the keys while TuxPad isn't running."""
         if self.notifier is not None:
             self.notifier.setEnabled(False)
             self.notifier = None

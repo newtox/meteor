@@ -7,7 +7,9 @@ from pathlib import Path
 from . import __version__
 from .categories import ICON_DIR, custom_icon_name, custom_icon_path
 
-MANIFEST = "soundpad_linux_backup.json"
+MANIFEST = "tuxpad_backup.json"
+# Backups from before the program was renamed.
+OLD_MANIFEST = "soundpad_linux_backup.json"
 FORMAT = 1
 SOUND_DIR = "sounds/"
 ICON_MEMBER_DIR = "icons/"
@@ -109,16 +111,17 @@ def read_backup(path):
     """Reads the list of sounds, categories and settings from a backup without extracting the files.
 
     Raises:
-        BackupError: If it isn't a Soundpad_Linux backup.
+        BackupError: If it isn't a TuxPad backup.
     """
     try:
         with zipfile.ZipFile(path) as z:
-            manifest = json.loads(z.read(MANIFEST).decode("utf-8"))
             members = set(z.namelist())
+            name = MANIFEST if MANIFEST in members else OLD_MANIFEST
+            manifest = json.loads(z.read(name).decode("utf-8"))
     except (OSError, KeyError, ValueError, zipfile.BadZipFile) as e:
         raise BackupError(str(e) or e.__class__.__name__) from e
     if not isinstance(manifest, dict) or not isinstance(manifest.get("sounds"), list):
-        raise BackupError("not a Soundpad_Linux backup")
+        raise BackupError("not a TuxPad backup")
     sounds = []
     for raw in manifest["sounds"]:
         if not isinstance(raw, dict):

@@ -81,7 +81,7 @@ from .widgets import (
     app_icon,
 )
 
-REPO_URL = "https://github.com/newtox/soundpad_linux"
+REPO_URL = "https://github.com/newtox/tuxpad"
 
 
 def audio_filter():
@@ -91,7 +91,7 @@ def audio_filter():
 
 
 def cli_command():
-    """The command that controls this Soundpad_Linux from a terminal or hotkey:
+    """The command that controls this TuxPad from a terminal or hotkey:
     the AppImage, the installed program or Python with the module.
     """
     appimage = os.environ.get("APPIMAGE")
@@ -99,7 +99,7 @@ def cli_command():
         return f'"{appimage}"' if " " in appimage else appimage
     if shutil.which(APP_ID):
         return APP_ID
-    return f"{sys.executable} -m soundpad_linux"
+    return f"{sys.executable} -m tuxpad"
 
 
 class MainWindow(QMainWindow):
@@ -534,7 +534,7 @@ class MainWindow(QMainWindow):
         """Cleans up and starts the app again in this process."""
         self.quitting = True
         self.cleanup()
-        os.execv(sys.executable, [sys.executable, "-m", "soundpad_linux"])
+        os.execv(sys.executable, [sys.executable, "-m", "tuxpad"])
 
     def show_about(self):
         QMessageBox.about(
@@ -1211,7 +1211,7 @@ class MainWindow(QMainWindow):
         if not sounds:
             QMessageBox.information(self, APP_NAME, tr("There are no sounds to export."))
             return
-        name = category or "Soundpad_Linux"
+        name = category or "TuxPad"
         start = str(Path(self.settings["last_dir"]) / f"{name}.spl")
         path, _ = QFileDialog.getSaveFileName(
             self, tr("Export Soundpad list"), start, f"{tr('Soundpad sound list')} (*.spl);;{tr('All files')} (*)",

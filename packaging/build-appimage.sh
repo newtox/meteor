@@ -3,10 +3,10 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PYTHON_VERSION="${PYTHON_VERSION:-3.12}"
-VERSION="$(python3 -c "import re; print(re.search(r'__version__ = \"(.+)\"', open('$ROOT/src/soundpad_linux/__init__.py').read()).group(1))")"
+VERSION="$(python3 -c "import re; print(re.search(r'__version__ = \"(.+)\"', open('$ROOT/src/tuxpad/__init__.py').read()).group(1))")"
 BUILD="$ROOT/build/appimage"
-APPDIR="$BUILD/Soundpad_Linux-x86_64"
-OUT="$ROOT/dist/Soundpad_Linux-$VERSION-x86_64.AppImage"
+APPDIR="$BUILD/TuxPad-x86_64"
+OUT="$ROOT/dist/TuxPad-$VERSION-x86_64.AppImage"
 APPIMAGETOOL_URL="https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
 
 if ! python3 -c "import python_appimage" 2>/dev/null; then
@@ -18,7 +18,7 @@ mkdir -p "$BUILD/recipe" "$BUILD/wheel" "$ROOT/dist"
 
 python3 -m pip wheel --no-deps -w "$BUILD/wheel" "$ROOT"
 cp "$ROOT/packaging/appimage/"* "$BUILD/recipe/"
-cp "$ROOT/data/soundpad_linux.png" "$BUILD/recipe/"
+cp "$ROOT/data/tuxpad.png" "$BUILD/recipe/"
 ls "$BUILD"/wheel/*.whl > "$BUILD/recipe/requirements.txt"
 
 ARGS=(-p "$PYTHON_VERSION" --no-packaging)
@@ -51,7 +51,7 @@ done
 rm -f "$PYSIDE"/libpyside6qml*
 find "$APPDIR" -name "__pycache__" -type d -prune -exec rm -rf {} +
 
-ln -sfn soundpad_linux.png "$APPDIR/.DirIcon"
+ln -sfn tuxpad.png "$APPDIR/.DirIcon"
 for wrapper in "$APPDIR"/usr/bin/python*; do
     if [ -f "$wrapper" ] && head -c 2 "$wrapper" | grep -q '#!'; then
         sed -i 's|^"\$APPDIR/opt/python|exec "$APPDIR/opt/python|' "$wrapper"

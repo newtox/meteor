@@ -26,7 +26,7 @@ class AudioRouter:
         return shutil.which("pactl") is not None
 
     def _own_modules(self):
-        """The indexes of all loaded modules that belong to Soundpad_Linux."""
+        """The indexes of all loaded modules that belong to TuxPad."""
         r = self.pactl("list", "modules", "short")
         rows = [line.split("\t") for line in r.stdout.splitlines()]
         return [row[0] for row in rows if len(row) >= 3 and (MIX_SINK in row[2] or VIRTUAL_MIC in row[2])]

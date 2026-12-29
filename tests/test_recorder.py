@@ -3,8 +3,8 @@ import sys
 
 import pytest
 
-from soundpad_linux import recorder
-from soundpad_linux.constants import APP_NAME, MIX_SINK, VIRTUAL_MIC
+from tuxpad import recorder
+from tuxpad.constants import APP_NAME, MIX_SINK, VIRTUAL_MIC
 
 
 def pcm(*samples):
@@ -89,7 +89,7 @@ def test_level_percent():
 
 
 def test_cli_record_command():
-    from soundpad_linux.app import build_parser, command_from_args
+    from tuxpad.app import build_parser, command_from_args
 
     assert command_from_args(build_parser().parse_args(["--record"])) == {"cmd": "record"}
 
@@ -100,7 +100,7 @@ def test_cli_record_command():
 def test_encode_trims_silence(tmp_path, trim, low, high):
     import math
 
-    from soundpad_linux.player import probe_duration
+    from tuxpad.player import probe_duration
 
     rate = recorder.RATE
     silence = [0] * rate * 2

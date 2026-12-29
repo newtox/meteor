@@ -126,7 +126,7 @@ class BackupActions(QObject):
         try:
             data = backup.read_backup(path)
         except backup.BackupError as e:
-            QMessageBox.critical(win, APP_NAME, tr("This is not a Soundpad_Linux backup:") + f"\n{e}")
+            QMessageBox.critical(win, APP_NAME, tr("This is not a TuxPad backup:") + f"\n{e}")
             return
         files = sum(1 for s in data["sounds"] if s["file"])
         QMessageBox.information(win, tr("Restore backup"), tr(

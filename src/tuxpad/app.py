@@ -8,7 +8,7 @@ from PySide6.QtCore import QCoreApplication, QTimer
 from PySide6.QtNetwork import QLocalSocket
 from PySide6.QtWidgets import QApplication
 
-from . import __version__, updater
+from . import __version__, legacy, updater
 from .config import load_settings
 from .constants import APP_ID, APP_NAME
 from .i18n import set_language, tr
@@ -74,6 +74,7 @@ def run_gui():
     or quits if this is a newer version. After an update the new AppImage is started in place of this one.
     """
     from .ui import MainWindow
+    from .ui.widgets import ICON_PATH
 
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
@@ -83,6 +84,8 @@ def run_gui():
     if send_command({"cmd": "show", "version": __version__}) and not wait_for_handover():
         return 0
 
+    if os.environ.get("APPIMAGE"):
+        legacy.take_over_menu_entry(os.environ["APPIMAGE"], ICON_PATH)
     window = MainWindow()
     window.show()
     app.aboutToQuit.connect(window.cleanup)
@@ -104,4 +107,9 @@ def main():
     set_language(load_settings().get("language"))
     args, _qt_args = build_parser().parse_known_args()
     cmd = command_from_args(args)
-    return run_remote(cmd) if cmd else run_gui()
+    if cmd:
+        return run_remote(cmd)
+    legacy.stop_old_version()
+    if legacy.take_over_config():
+        set_language(load_settings().get("language"))
+    return run_gui()

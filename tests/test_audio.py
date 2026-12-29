@@ -3,9 +3,9 @@ import subprocess
 
 import pytest
 
-from soundpad_linux.audio import AudioRouter
-from soundpad_linux.constants import DEFAULT_SINK, MIX_SINK
-from soundpad_linux.devices import CHANGE
+from tuxpad.audio import AudioRouter
+from tuxpad.constants import DEFAULT_SINK, MIX_SINK
+from tuxpad.devices import CHANGE
 
 
 class FakePactl:

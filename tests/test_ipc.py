@@ -5,7 +5,7 @@ from PySide6.QtCore import QElapsedTimer, QEvent
 from PySide6.QtNetwork import QLocalSocket
 from PySide6.QtWidgets import QApplication
 
-from soundpad_linux import ipc
+from tuxpad import ipc
 
 
 @pytest.fixture(scope="module")

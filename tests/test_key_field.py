@@ -1,7 +1,7 @@
 import pytest
 from PySide6.QtCore import QKeyCombination, Qt
 
-from soundpad_linux.ui.key_field import blocks_typing, combination
+from tuxpad.ui.key_field import blocks_typing, combination
 
 SHIFT = Qt.KeyboardModifier.ShiftModifier
 CTRL = Qt.KeyboardModifier.ControlModifier

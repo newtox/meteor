@@ -10,7 +10,7 @@ from .theme import MISSING
 from .util import fmt_duration
 
 SORT_ROLE = Qt.UserRole + 1
-SOUND_IDS_MIME = "application/x-soundpad-linux-ids"
+SOUND_IDS_MIME = "application/x-tuxpad-ids"
 MISSING_COLOR = QColor(MISSING)
 CATEGORY_COLUMN = 2
 HOTKEY_COLUMN = 5

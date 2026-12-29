@@ -23,7 +23,7 @@ jobs:
 
       - name: Read version
         run: |
-          VERSION=$(python -c "import re; print(re.search(r'__version__ = \"(.+)\"', open('src/soundpad_linux/__init__.py').read()).group(1))")
+          VERSION=$(python -c "import re; print(re.search(r'__version__ = \"(.+)\"', open('src/tuxpad/__init__.py').read()).group(1))")
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
       - name: Check that the tag matches the version
@@ -58,23 +58,23 @@ jobs:
 
       - name: Smoke test AppImage
         run: |
-          APPIMAGE_EXTRACT_AND_RUN=1 QT_QPA_PLATFORM=offscreen "dist/Soundpad_Linux-$VERSION-x86_64.AppImage" --version
+          APPIMAGE_EXTRACT_AND_RUN=1 QT_QPA_PLATFORM=offscreen "dist/TuxPad-$VERSION-x86_64.AppImage" --version
 
       - name: Build source archive
         run: |
-          NAME="soundpad_linux-$VERSION"
+          NAME="tuxpad-$VERSION"
           git archive --format=tar.gz --prefix="$NAME/" -o "dist/$NAME.tar.gz" HEAD
 
       - uses: actions/upload-artifact@v4
         with:
-          name: soundpad_linux-${{ env.VERSION }}
+          name: tuxpad-${{ env.VERSION }}
           path: dist/*
 
       - name: Create release
         if: github.event_name == 'push'
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            "dist/Soundpad_Linux-$VERSION-x86_64.AppImage" \
-            "dist/soundpad_linux-$VERSION.tar.gz" \
-            --title "Soundpad_Linux $VERSION" \
+            "dist/TuxPad-$VERSION-x86_64.AppImage" \
+            "dist/tuxpad-$VERSION.tar.gz" \
+            --title "TuxPad $VERSION" \
             --generate-notes

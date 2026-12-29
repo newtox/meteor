@@ -1,6 +1,6 @@
 import pytest
 
-from soundpad_linux.categories import (
+from tuxpad.categories import (
     DEFAULT_ICON,
     PALETTE,
     Categories,

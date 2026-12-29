@@ -1,16 +1,14 @@
 import json
 import os
-import shutil
 from pathlib import Path
 
 from .constants import APP_ID, DEFAULT_SINK
 from .spl import stem_of
 from .util import to_int
 
-_CONFIG_HOME = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config")))
-CONFIG_DIR = _CONFIG_HOME / APP_ID
+CONFIG_HOME = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config")))
+CONFIG_DIR = CONFIG_HOME / APP_ID
 CONFIG_FILE = CONFIG_DIR / "config.json"
-LEGACY_CONFIG_FILE = _CONFIG_HOME / "klangpad" / "config.json"
 
 DEFAULT_SETTINGS = {
     "mic": None,
@@ -34,13 +32,6 @@ DEFAULT_SETTINGS = {
     "record_add": True,
     "hotkeys": {},
 }
-
-
-def _migrate_legacy():
-    """Copies the config from the old name Klangpad over, if there's no config yet."""
-    if not CONFIG_FILE.exists() and LEGACY_CONFIG_FILE.exists():
-        CONFIG_DIR.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(LEGACY_CONFIG_FILE, CONFIG_FILE)
 
 
 def _normalize_sound(raw):
@@ -79,7 +70,6 @@ def load_config():
         The settings, the sounds and the category colors and icons.
     """
     try:
-        _migrate_legacy()
         data = json.loads(CONFIG_FILE.read_text("utf-8"))
     except (OSError, ValueError):
         data = {}

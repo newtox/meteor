@@ -1,12 +1,12 @@
 [Desktop Entry]
 Type=Application
-Name=Soundpad_Linux
+Name=TuxPad
 GenericName=Soundboard
 Comment=Soundboard with a virtual microphone
 Comment[de]=Soundboard mit virtuellem Mikrofon
-Exec=soundpad_linux
-Icon=soundpad_linux
+Exec=tuxpad
+Icon=tuxpad
 Terminal=false
 Categories=AudioVideo;Audio;
-Keywords=soundpad;soundboard;
-StartupWMClass=soundpad_linux
+Keywords=soundpad;soundpad_linux;soundboard;
+StartupWMClass=tuxpad
