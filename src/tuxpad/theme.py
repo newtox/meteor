@@ -3,6 +3,8 @@ from string import Template
 from PySide6.QtGui import QColor, QPalette
 from PySide6.QtWidgets import QApplication, QStyleFactory
 
+from .accents import DEFAULT_ACCENT, accent_colors
+
 THEMES = {
     "dark": {
         "window": "#17181f",
@@ -12,9 +14,6 @@ THEMES = {
         "muted": "#9c9db0",
         "border": "#33354a",
         "button": "#272838",
-        "hover": "#30324a",
-        "accent": "#8b6cff",
-        "accent2": "#22c3ff",
     },
     "light": {
         "window": "#f3f4fb",
@@ -24,9 +23,6 @@ THEMES = {
         "muted": "#6b6d80",
         "border": "#dcdeec",
         "button": "#ffffff",
-        "hover": "#eceaff",
-        "accent": "#6a4cff",
-        "accent2": "#0aa7e6",
     },
 }
 
@@ -107,12 +103,6 @@ QToolTip { background: $base; color: $text; border: 1px solid $accent; border-ra
 _original = {}
 
 
-def _rgba(hex_color, alpha):
-    """Turns a hex color into a CSS rgba() value with the given alpha (0–255)."""
-    c = QColor(hex_color)
-    return f"rgba({c.red()}, {c.green()}, {c.blue()}, {alpha})"
-
-
 def _palette(colors):
     """Builds the Qt palette for the theme's colors, with muted text for disabled widgets."""
     p = QPalette()
@@ -139,18 +129,19 @@ def _palette(colors):
     return p
 
 
-def colors_for(name):
-    """The colors of the theme, or None for the system theme."""
-    return THEMES.get(name)
+def colors_for(name, accent=DEFAULT_ACCENT):
+    """The colors of the theme with the accent, or None for the system theme."""
+    return THEMES[name] | accent_colors(accent, name) if name in THEMES else None
 
 
-def apply_theme(name):
-    """Applies a theme to the whole app. Unknown names, like "system", restore the original Qt style and palette."""
+def apply_theme(name, accent=DEFAULT_ACCENT):
+    """Applies a theme and accent color to the whole app. Unknown names, like "system",
+    restore the original Qt style and palette."""
     app = QApplication.instance()
     if not _original:
         _original["style"] = app.style().name()
         _original["palette"] = QPalette(app.palette())
-    colors = THEMES.get(name)
+    colors = colors_for(name, accent)
     if colors is None:
         app.setStyleSheet("")
         app.setStyle(QStyleFactory.create(_original["style"]))
@@ -158,4 +149,4 @@ def apply_theme(name):
         return
     app.setStyle(QStyleFactory.create("Fusion"))
     app.setPalette(_palette(colors))
-    app.setStyleSheet(STYLESHEET.substitute(colors, danger=DANGER, selection=_rgba(colors["accent"], 90)))
+    app.setStyleSheet(STYLESHEET.substitute(colors, danger=DANGER))

@@ -254,5 +254,10 @@
   "{total} sounds found, {missing} of them with paths that don't exist here.": "{total} Sounds gefunden, davon {missing} mit Pfaden, die hier nicht existieren.",
   "»{name}« already exists – only the title was changed.": "»{name}« gibt es schon – nur der Titel wurde geändert.",
   "Microphone '{source}' isn't there right now. It's connected as soon as it appears.": "Mikrofon „{source}“ ist gerade nicht da. Es wird verbunden, sobald es auftaucht.",
-  "»{sink}« isn't there right now, so you don't hear the sound yourself.": "»{sink}« ist gerade nicht da, deshalb hörst du den Sound selbst nicht."
+  "»{sink}« isn't there right now, so you don't hear the sound yourself.": "»{sink}« ist gerade nicht da, deshalb hörst du den Sound selbst nicht.",
+  "Accent color": "Akzentfarbe",
+  "Violet": "Violett",
+  "Blue": "Blau",
+  "Green": "Grün",
+  "Pink": "Pink"
 }

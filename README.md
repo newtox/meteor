@@ -25,7 +25,7 @@ A soundboard for Linux and an alternative to Soundpad. It plays sounds through a
 - **Recording**: capture whatever plays on an output (e.g. a YouTube video), a microphone or a single app and save it as MP3, OGG or WAV, straight into your sound list
 - Global hotkeys for sounds, set right in the app on KDE Plasma (works on Wayland too)
 - Command line control for hotkeys on other desktops and for scripts
-- Dark, light and system theme
+- Dark, light and system theme with four accent colors
 - English and German interface
 - Tray icon (optionally minimize to tray on close)
 - **Updates itself**: the AppImage finds new releases and installs them with one click

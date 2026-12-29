@@ -34,6 +34,7 @@ from PySide6.QtWidgets import (
 )
 
 from .. import __version__, desktop_entry, pwgraph, updater
+from ..accents import accent_icon, accent_names
 from ..audio import AudioRouter
 from ..categories import Categories
 from ..config import load_config, save_config
@@ -107,7 +108,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.settings, self.sounds, category_data = load_config()
         self.categories = Categories(category_data)
-        apply_theme(self.settings["theme"])
+        apply_theme(self.settings["theme"], self.settings["accent"])
 
         self.router = AudioRouter()
         self.player = Player()
@@ -242,6 +243,17 @@ class MainWindow(QMainWindow):
             a = self._action(label, lambda _c=False, k=key: self.set_theme(k), None, theme_menu)
             a.setCheckable(True)
             a.setChecked(self.settings["theme"] == key)
+            group.addAction(a)
+
+        self.accent_menu = m.addMenu(tr("Accent color"))
+        self.accent_menu.setEnabled(self.settings["theme"] != "system")
+        self._mark(self.accent_menu.menuAction(), "palette")
+        group = QActionGroup(self)
+        for key, label in accent_names():
+            a = self._action(label, lambda _c=False, k=key: self.set_accent(k), None, self.accent_menu)
+            a.setIcon(accent_icon(key))
+            a.setCheckable(True)
+            a.setChecked(self.settings["accent"] == key)
             group.addAction(a)
 
         lang_menu = m.addMenu(tr("Language"))
@@ -478,9 +490,19 @@ class MainWindow(QMainWindow):
         QShortcut(QKeySequence.Find, self, activated=lambda: (self.search.setFocus(), self.search.selectAll()))
 
     def set_theme(self, name):
-        """Applies and saves the theme and repaints what isn't styled by the stylesheet."""
+        """Saves and applies the theme. The system theme brings its own accent color."""
         self._set("theme", name)
-        apply_theme(name)
+        self.accent_menu.setEnabled(name != "system")
+        self.restyle()
+
+    def set_accent(self, name):
+        self._set("accent", name)
+        self.restyle()
+
+    def restyle(self):
+        """Applies the theme and accent color and repaints what isn't styled by the stylesheet."""
+        apply_theme(self.settings["theme"], self.settings["accent"])
+        self._refresh_categories()
         self.apply_icons()
         self._update_audio_status()
         self.cat_list.viewport().update()
@@ -744,7 +766,7 @@ class MainWindow(QMainWindow):
     def _set_status(self, text, error=False):
         """Shows a line under the audio settings, in red for errors."""
         self.audio_status.setText(("⚠  " if error else "✔  ") + text)
-        colors = colors_for(self.settings["theme"])
+        colors = colors_for(self.settings["theme"], self.settings["accent"])
         if error:
             self.audio_status.setStyleSheet(f"color: {DANGER};")
         else:
@@ -774,7 +796,7 @@ class MainWindow(QMainWindow):
                     device=VIRTUAL_MIC_LABEL, mic=mic_text,
                 )
             )
-            colors = colors_for(self.settings["theme"])
+            colors = colors_for(self.settings["theme"], self.settings["accent"])
             self.audio_status.setStyleSheet(f"color: {colors['muted']};" if colors else "")
         else:
             self.audio_status.setText("⚠  " + (self.router.error or tr("Audio routing is not active")))
@@ -952,7 +974,7 @@ class MainWindow(QMainWindow):
         counts = {}
         for s in self.sounds:
             counts[s["category"]] = counts.get(s["category"], 0) + 1
-        accent = (colors_for(self.settings["theme"]) or colors_for("dark"))["accent"]
+        accent = (colors_for(self.settings["theme"], self.settings["accent"]) or colors_for("dark"))["accent"]
 
         entries = [(tr("All sounds"), ALL, len(self.sounds), accent, "🗂️")]
         if names and counts.get(""):

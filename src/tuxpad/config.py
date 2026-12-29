@@ -2,6 +2,7 @@ import json
 import os
 from pathlib import Path
 
+from .accents import DEFAULT_ACCENT
 from .constants import APP_ID, DEFAULT_SINK
 from .spl import stem_of
 from .util import to_int
@@ -21,6 +22,7 @@ DEFAULT_SETTINGS = {
     "move_files_with_category": True,
     "language": "en",
     "theme": "dark",
+    "accent": DEFAULT_ACCENT,
     "routing": "virtual",
     "last_dir": str(Path.home()),
     "update_check": True,
