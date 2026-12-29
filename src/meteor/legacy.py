@@ -6,6 +6,7 @@ import tempfile
 import time
 
 from . import __version__, desktop_entry
+from .accents import DEFAULT_ACCENT
 from .config import CONFIG_DIR, CONFIG_FILE, CONFIG_HOME
 
 # The names Meteor had before, newest first.
@@ -42,9 +43,20 @@ def take_over_config():
         folder = CONFIG_HOME / app_id
         if (folder / CONFIG_FILE.name).is_file():
             shutil.copytree(folder, CONFIG_DIR, dirs_exist_ok=True)
+            _use_new_accent()
             return True
     return False
 
+
+def _use_new_accent():
+    """Violet was the default while it was the color of the icon. Now the icon and the default are orange."""
+    try:
+        data = json.loads(CONFIG_FILE.read_text("utf-8"))
+        if data["settings"]["accent"] == "violet":
+            data["settings"]["accent"] = DEFAULT_ACCENT
+            CONFIG_FILE.write_text(json.dumps(data, indent=2, ensure_ascii=False), "utf-8")
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
 
 
 def take_over_autostart():

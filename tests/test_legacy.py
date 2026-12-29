@@ -36,6 +36,14 @@ def test_newest_old_config_is_copied_once(home):
     assert (home / "meteor" / "config.json").read_text() == "{}"
 
 
+@pytest.mark.parametrize(("old", "new"), [("violet", "orange"), ("green", "green")])
+def test_only_the_old_default_accent_changes(home, old, new):
+    (home / "tuxpad").mkdir()
+    (home / "tuxpad" / "config.json").write_text(json.dumps({"settings": {"accent": old}}))
+    assert legacy.take_over_config()
+    assert json.loads((home / "meteor" / "config.json").read_text()) == {"settings": {"accent": new}}
+
+
 @pytest.mark.parametrize("app_id", ["tuxpad", "soundpad_linux"])
 def test_autostart_is_taken_over(home, app_id):
     legacy.take_over_autostart()
