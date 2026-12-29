@@ -87,8 +87,9 @@ QMenuBar { background: $window; color: $text; padding: 2px; }
 QMenuBar::item { padding: 5px 10px; border-radius: 6px; }
 QMenuBar::item:selected { background: $hover; }
 QMenu { background: $base; color: $text; border: 1px solid $border; border-radius: 10px; padding: 5px; }
-QMenu::item { padding: 6px 22px 6px 14px; border-radius: 6px; }
+QMenu::item { padding: 6px 22px 6px 12px; border-radius: 6px; }
 QMenu::item:selected { background: $accent; color: white; }
+QMenu::icon, QMenu::indicator { left: 8px; }
 QMenu::separator { height: 1px; background: $border; margin: 5px 8px; }
 QSplitter::handle { background: transparent; width: 8px; }
 QScrollBar:vertical { background: transparent; width: 10px; margin: 2px; }
