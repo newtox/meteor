@@ -39,7 +39,7 @@ def render(exec_path):
         f"Icon={APP_ID}",
         "Terminal=false",
         "Categories=AudioVideo;Audio;",
-        "Keywords=soundpad;soundpad_linux;soundboard;tuxpad;",
+        "Keywords=soundpad;soundpad_linux;soundboard;",
         f"StartupWMClass={APP_ID}",
         f"X-AppImage-Version={__version__}",
         "",

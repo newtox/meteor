@@ -6,7 +6,7 @@ A soundboard for Linux and an alternative to Soundpad. It plays sounds through a
 >
 > Unofficial project, not affiliated with Soundpad or Leppsoft.
 >
-> Meteor was called TuxPad in version 0.11 and Soundpad_Linux before that. See [Coming from TuxPad or Soundpad_Linux](#coming-from-tuxpad-or-soundpad_linux).
+> Meteor was called Soundpad_Linux before. See [Coming from Soundpad_Linux](#coming-from-soundpad_linux).
 
 ![Screenshot](docs/screenshot.png)
 
@@ -106,14 +106,14 @@ pipx install git+https://github.com/newtox/meteor.git
 PYTHONPATH=src python3 -m meteor
 ```
 
-### Coming from TuxPad or Soundpad_Linux
+### Coming from Soundpad_Linux
 
-Meteor copies your sound list, categories, icons and settings from `~/.config/tuxpad` or `~/.config/soundpad_linux` on its first start. The old folder stays as a backup, and your sound files stay where they are. If the old program is still running, it quits by itself.
+Meteor copies your sound list, categories, icons and settings from `~/.config/soundpad_linux` on its first start. The old folder stays as a backup, and your sound files stay where they are. If Soundpad_Linux is still running, it quits by itself.
 
-- With `install.sh`, the old program and its menu entry are replaced. The commands `tuxpad` and `soundpad_linux` keep working, so you don't have to change your hotkeys
-- The AppImage replaces the old menu entry. After an update from an old name, the file keeps its old name; you can rename it
+- With `install.sh`, the old program and its menu entry are replaced. The command `soundpad_linux` keeps working, so you don't have to change your hotkeys
+- The AppImage replaces the old menu entry. After an update from Soundpad_Linux, the file keeps its old name; you can rename it
 - The virtual microphone is now shown as **Meteor-Mic**. Discord and other programs still recognize it
-- Backups made under the old names can be restored
+- Backups made with Soundpad_Linux can be restored
 
 ## Audio modes
 

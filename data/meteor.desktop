@@ -8,5 +8,5 @@ Exec=meteor
 Icon=meteor
 Terminal=false
 Categories=AudioVideo;Audio;
-Keywords=soundpad;soundpad_linux;soundboard;tuxpad;
+Keywords=soundpad;soundpad_linux;soundboard;
 StartupWMClass=meteor
