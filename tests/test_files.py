@@ -2,7 +2,9 @@ import pytest
 
 from meteor.files import (
     category_target,
+    common_sound_folder,
     move_to_category,
+    new_category_folder,
     remove_empty_dir,
     rename_file,
     rename_target,
@@ -167,3 +169,29 @@ def test_move_to_category_leaves_other_folders(tmp_path):
     path = _sound(tmp_path, "Downloads")
     assert move_to_category(path, "Memes", "Monte") is None
     assert path.exists()
+
+
+def test_common_sound_folder(tmp_path):
+    def sound(path, category):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        return {"path": str(path), "category": category}
+
+    memes = sound(tmp_path / "Sounds" / "memes" / "a.mp3", "Memes")
+    monte = sound(tmp_path / "Sounds" / "Monte" / "b.mp3", "Monte")
+    desktop = sound(tmp_path / "Desktop" / "German" / "c.mp3", "German")
+    unsorted = sound(tmp_path / "Downloads" / "d.mp3", "Other")
+    assert common_sound_folder([]) is None
+    assert common_sound_folder([unsorted]) is None
+    assert common_sound_folder([memes, monte, desktop, unsorted]) == tmp_path / "Sounds"
+    # One folder each in two places says nothing about where the next one belongs.
+    assert common_sound_folder([memes, memes, desktop]) is None
+
+
+def test_new_category_folder(tmp_path):
+    assert new_category_folder(tmp_path, "What?") == tmp_path / "What_"
+    (tmp_path / "memes").mkdir()
+    assert new_category_folder(str(tmp_path), "Memes") == tmp_path / "memes"
+    assert new_category_folder(tmp_path / "gone", "Memes") is None
+    assert new_category_folder("", "Memes") is None
+    assert new_category_folder(None, "Memes") is None
+    assert new_category_folder(tmp_path, "") is None

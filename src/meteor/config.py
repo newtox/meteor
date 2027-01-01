@@ -20,6 +20,8 @@ DEFAULT_SETTINGS = {
     "overlap": False,
     "tray": False,
     "move_files_with_category": True,
+    # Where new categories get their folder. None if the user wasn't asked yet, empty for no folders.
+    "sound_folder": None,
     "language": "en",
     "theme": "dark",
     "accent": DEFAULT_ACCENT,

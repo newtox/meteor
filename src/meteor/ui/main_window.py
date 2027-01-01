@@ -51,12 +51,20 @@ from ..constants import (
     VIRTUAL_MIC_LABEL,
 )
 from ..devices import DeviceWatcher
-from ..files import move_to_category, move_to_trash, remove_empty_dir, rename_file
+from ..files import (
+    common_sound_folder,
+    move_to_category,
+    move_to_trash,
+    new_category_folder,
+    remove_empty_dir,
+    rename_file,
+)
 from ..i18n import available_languages, tr
 from ..ipc import CommandServer
 from ..kde_shortcuts import KdeShortcuts
 from ..models import CATEGORY_COLUMN, HOTKEY_COLUMN, FilterProxy, SoundModel
 from ..player import Player, Prober
+from ..recorder import category_folder
 from ..spl import is_windows_path, parse_spl, parse_spl_styles, resolve_missing, write_spl
 from ..theme import DANGER, apply_theme, colors_for
 from ..util import fmt_duration
@@ -278,6 +286,7 @@ class MainWindow(QMainWindow):
         )
         move_files.setCheckable(True)
         move_files.setChecked(bool(self.settings["move_files_with_category"]))
+        self._action(tr("Folder for new categories …"), self.choose_sound_folder, None, m, "folder")
 
         m = bar.addMenu(tr("&Help"))
         self._action(tr("Project on GitHub"), lambda: QDesktopServices.openUrl(QUrl(REPO_URL)), None, m, "github")
@@ -1096,6 +1105,61 @@ class MainWindow(QMainWindow):
         label = category or tr("Uncategorized")
         self.statusBar().showMessage(tr("{n} sound(s) moved to »{category}«.", n=len(moved), category=label), 4000)
 
+    def category_folder(self, category):
+        """Where a new sound of the category belongs: next to its other sounds, or in the sound folder.
+        None if neither is known.
+        """
+        return category_folder(self.sounds, category) or new_category_folder(self.settings["sound_folder"], category)
+
+    def choose_sound_folder(self):
+        """Asks where new categories get their folder, or whether they get one at all."""
+        current = self.settings["sound_folder"] or common_sound_folder(self.sounds)
+        box = QMessageBox(self)
+        box.setWindowTitle(tr("Folder for new categories"))
+        text = tr("Meteor can create a folder for every new category. Recordings are saved there too.")
+        if current:
+            text += "\n\n" + tr("Suggested place: {path}", path=current)
+        box.setText(text)
+        use = box.addButton(tr("Use this folder"), QMessageBox.AcceptRole) if current else None
+        other = box.addButton(tr("Choose folder …"), QMessageBox.ActionRole)
+        never = box.addButton(tr("No folders"), QMessageBox.DestructiveRole)
+        cancel = box.addButton(tr("Cancel"), QMessageBox.RejectRole)
+        box.setDefaultButton(use or other)
+        box.setEscapeButton(cancel)
+        box.exec()
+        clicked = box.clickedButton()
+        if clicked == never:
+            self._set("sound_folder", "")
+        elif use is not None and clicked == use:
+            self._set("sound_folder", str(current))
+        elif clicked == other:
+            start = str(current or self.settings["last_dir"])
+            if folder := QFileDialog.getExistingDirectory(self, tr("Folder for new categories"), start):
+                self._set("sound_folder", folder)
+        if self.record_dialog is not None:
+            self.record_dialog.refresh_categories()
+
+    def _create_category_folder(self, category):
+        """Creates the folder of a category that has no sounds yet, if the user wants that."""
+        if category_folder(self.sounds, category) is not None:
+            return
+        if self.settings["sound_folder"] is None:
+            self.choose_sound_folder()
+        if not self.settings["sound_folder"]:
+            return
+        folder = new_category_folder(self.settings["sound_folder"], category)
+        try:
+            if folder is None:
+                raise FileNotFoundError(self.settings["sound_folder"])
+            folder.mkdir(exist_ok=True)
+        except OSError as e:
+            self.statusBar().showMessage("⚠  " + tr("Could not create the folder: {error}", error=e), 8000)
+
+    def _remove_category_folder(self, category):
+        """Removes the category's folder from the sound folder if nothing is in it."""
+        if folder := new_category_folder(self.settings["sound_folder"], category):
+            remove_empty_dir(folder)
+
     def new_category(self, assign_to=None):
         """Creates a category with the dialog and moves the given sounds into it.
         Returns the new name, or None if cancelled.
@@ -1110,6 +1174,7 @@ class MainWindow(QMainWindow):
         else:
             self._refresh_categories()
             self._schedule_save()
+        self._create_category_folder(name)
         return name
 
     def edit_category(self, name):
@@ -1133,6 +1198,9 @@ class MainWindow(QMainWindow):
         self._warn_unmoved(failed)
         self.categories.rename(name, new_name, self.sounds)
         self.categories.set(new_name, dlg.color, dlg.icon)
+        if new_name != name and self.settings["sound_folder"]:
+            self._remove_category_folder(name)
+            self._create_category_folder(new_name)
         self.model.reset()
         self._refresh_categories()
         self._schedule_save()
@@ -1148,6 +1216,7 @@ class MainWindow(QMainWindow):
         if answer != QMessageBox.Yes:
             return
         self.categories.delete(name, self.sounds)
+        self._remove_category_folder(name)
         if self.proxy.category == name:
             self.proxy.category = None
         self.model.reset()

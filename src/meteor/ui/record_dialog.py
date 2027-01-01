@@ -170,11 +170,11 @@ class RecordDialog(QDialog):
             self.refresh_categories(category or "")
 
     def _apply_category_folder(self):
-        """Saves into the folder of the category's sounds, if it has one, otherwise the chosen recording folder."""
+        """Saves into the category's folder, if it has one, otherwise the chosen recording folder."""
         if self.recording is not None or self.busy:
             return
         category = self.category_combo.currentData()
-        folder = recorder.category_folder(self.win.sounds, category)
+        folder = self.win.category_folder(category)
         if folder is not None:
             self.folder_edit.setText(str(folder))
             self.folder_edit.setToolTip(tr("Folder of the category »{category}«", category=category))
@@ -267,7 +267,7 @@ class RecordDialog(QDialog):
             self._show_status(tr("Could not record: {error}", error=e), True)
             return
         folder, fmt, target, category, trim = self._job()
-        if recorder.category_folder(self.win.sounds, category) != folder:
+        if self.win.category_folder(category) != folder:
             self.win._set("record_dir", str(folder))
         self.saving_name = self.name_edit.text()
         self.busy = True

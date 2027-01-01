@@ -14,7 +14,7 @@ OLD_MANIFEST = "soundpad_linux_backup.json"
 FORMAT = 1
 SOUND_DIR = "sounds/"
 ICON_MEMBER_DIR = "icons/"
-DEVICE_SETTINGS = ("mic", "monitor_sink", "last_dir")
+DEVICE_SETTINGS = ("mic", "monitor_sink", "last_dir", "sound_folder")
 CHUNK = 1024 * 1024
 
 

@@ -2,6 +2,7 @@ import os
 import re
 import shutil
 import stat
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote
@@ -112,6 +113,32 @@ def move_to_category(path, old_category, new_category):
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.move(path, target)
     return target
+
+
+def common_sound_folder(sounds):
+    """The folder that holds the category folders, e.g. Sounds for Sounds/Memes and Sounds/Monte.
+    None if the sounds aren't sorted like that, or if their folders are spread over several places.
+    """
+    places = {
+        Path(s["path"]).parent
+        for s in sounds
+        if s["category"] and Path(s["path"]).parent.name.casefold() == safe_filename(s["category"]).casefold()
+    }
+    parents = Counter(folder.parent for folder in places if folder.is_dir())
+    if not parents:
+        return None
+    parent, count = parents.most_common(1)[0]
+    return parent if count > parents.total() / 2 else None
+
+
+def new_category_folder(sound_folder, category):
+    """The folder in the sound folder that belongs to the category. It may not exist yet.
+    None if no sound folder is set, or if it's gone, e.g. because its drive isn't connected.
+    """
+    name = safe_filename(category or "")
+    if not sound_folder or not name or not Path(sound_folder).is_dir():
+        return None
+    return _find_dir(Path(sound_folder), name) or Path(sound_folder) / name
 
 
 def remove_empty_dir(path):
