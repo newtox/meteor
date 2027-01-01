@@ -30,15 +30,6 @@ A soundboard for Linux and an alternative to Soundpad. It plays sounds through a
 - Start at login, tray icon (optionally minimize to tray on close)
 - **Updates itself**: the AppImage finds new releases and installs them with one click
 
-## Related programs
-
-Meteor works on its own, but it is part of a set of programs for streaming on Linux:
-
-- [Orbit](https://github.com/newtox/orbit): recording and streaming with scenes, like OBS
-- [Equinox](https://github.com/newtox/equinox): an audio mixer with virtual inputs and outputs, like Voicemeeter
-- [Rover](https://github.com/newtox/rover): your phone as a stream deck that controls the others
-- [Pulsar](https://github.com/newtox/pulsar): speaks another language live with an AI voice
-
 ## Requirements
 
 - Linux (Windows and macOS are not supported) with PipeWire (incl. `pipewire-pulse`) or PulseAudio
