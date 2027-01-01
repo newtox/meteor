@@ -132,7 +132,7 @@ Under the hood each sound is played with `pw-cat` without a target and then link
 
 ### EasyEffects
 
-Choose "Easy Effects Source" as the microphone. It is picked automatically on first start if EasyEffects is running. Devices that appear later, such as EasyEffects or Equinox, are found and connected by themselves.
+Choose "Easy Effects Source" as the microphone. It is picked automatically on first start if EasyEffects is running. Devices that appear later, such as EasyEffects, are found and connected by themselves.
 
 ### Tips
 
@@ -165,7 +165,7 @@ The `.spl` file stores where the sounds are, not the sound files themselves. Cop
 
 1. Choose the **source**:
    - *Everything I hear* – your default output, i.e. everything you hear
-   - *Output: …* – everything that plays on that device, e.g. an Equinox or Voicemeeter-style bus
+   - *Output: …* – everything that plays on that device, e.g. a virtual output of an audio mixer
    - *Input: …* – a microphone
    - *App: …* – only that app (e.g. Firefox). The app only shows up while it is playing; click the refresh button to update the list
 2. Choose the category, file name and format (MP3, OGG or WAV). The recorder starts with the category that is selected in the main window and saves into the folder where that category's sounds already are, e.g. `Sounds/Memes`. For an empty category, or if you want somewhere else, pick the folder yourself
@@ -205,7 +205,7 @@ meteor --stop             # stop everything
 meteor --record           # start or stop a recording
 ```
 
-Programs like [Rover](https://github.com/newtox/rover) talk to the running Meteor over the same local socket (`src/meteor/ipc.py`): every command is one line of JSON, and `{"cmd": "status", "sounds": true}` is answered with what's playing and the sound list.
+Other programs can talk to the running Meteor over the same local socket (`src/meteor/ipc.py`): every command is one line of JSON, and `{"cmd": "status", "sounds": true}` is answered with what's playing and the sound list.
 
 With the AppImage, use the path to the AppImage instead of `meteor`, e.g. `/home/you/Apps/Meteor-0.3.0-x86_64.AppImage --play 12`.
 
