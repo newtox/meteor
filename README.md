@@ -1,6 +1,6 @@
 # Meteor
 
-A soundboard for Linux and an alternative to Soundpad. It plays sounds through a virtual microphone that also carries your real microphone (e.g. EasyEffects), so others in Discord, TeamSpeak or your game hear both. Existing Soundpad sound lists (`.spl`) can be imported directly.
+A soundboard for Linux and an alternative to Soundpad. It plays sounds through a virtual microphone that also carries your real microphone, so others in Discord, TeamSpeak or your game hear both. Existing Soundpad sound lists (`.spl`) can be imported directly.
 
 > **Linux only.** The virtual microphone is built on PipeWire/PulseAudio. On Windows, use the original [Soundpad](https://store.steampowered.com/app/629520/Soundpad/).
 >
@@ -116,7 +116,7 @@ Choose the mode in the *Audio* section of the window.
 On startup Meteor creates three modules via `pactl`:
 
 ```
-Microphone (e.g. Easy Effects Source) ──loopback──┐
+Your microphone ──────────────────────loopback────┐
                                                   ├──> Meteor-Mix ──> Meteor-Mic  (select in Discord/game)
 Sounds (volume "for others") ─────────────────────┘
 Sounds (volume "for me") ──> your headphones
@@ -126,17 +126,17 @@ The modules are removed again when the app quits. Select **Meteor-Mic** as the i
 
 ### Inject into my microphone (experimental)
 
-No new device is created. You keep your usual microphone in Discord (e.g. "Easy Effects Source" or "Default"), and Meteor sends each sound directly to every app that is currently recording from the microphone you selected – similar to how Soundpad works on Windows.
+No new device is created. You keep your usual microphone in Discord (e.g. your headset or "Default"), and Meteor sends each sound directly to every app that is currently recording from the microphone you selected – similar to how Soundpad works on Windows.
 
 Under the hood each sound is played with `pw-cat` without a target and then linked with `pw-link` to the input ports of those apps (found via `pw-dump`). This requires PipeWire. Apps that start recording while a sound is already playing only hear the next sound.
 
-### EasyEffects
+### Choosing the microphone
 
-Choose "Easy Effects Source" as the microphone. It is picked automatically on first start if EasyEffects is running. Devices that appear later, such as EasyEffects, are found and connected by themselves.
+Any microphone works, also the virtual one of a mixer or an effects program. Devices that appear later are found and connected by themselves.
 
 ### Tips
 
-- Discord's own noise suppression (Krisp) can filter out sound effects. If sounds are cut off or very quiet for others, turn it off in Discord and use EasyEffects for noise reduction instead
+- Discord's own noise suppression (Krisp) can filter out sound effects. If sounds are cut off or very quiet for others, turn it off in Discord
 - If nothing arrives, check the status line at the bottom of the window and click **Reconnect**
 
 ## Importing a Soundpad list
