@@ -57,7 +57,7 @@ chmod +x Meteor-*-x86_64.AppImage
 
 Or right-click the file → *Properties → Permissions → Is executable*, then double-click it.
 
-On first start the app offers to add itself to your application menu (also available under *File → Add to application menu*). Python and Qt are bundled; only the audio tools listed under [Requirements](#requirements) come from your system.
+On first start the app offers to add itself to your application menu (also available under *Settings → Add to application menu*). Python and Qt are bundled; only the audio tools listed under [Requirements](#requirements) come from your system.
 
 Tip: rename the file to `Meteor.AppImage` and keep it in a fixed place such as `~/Applications`. Then the menu entry and your hotkeys keep working when you replace it with a newer version.
 
@@ -161,7 +161,7 @@ The `.spl` file stores where the sounds are, not the sound files themselves. Cop
 
 ## Recording
 
-*File → Record …* (Ctrl+Shift+R) or **Record** in the toolbar opens the recorder:
+*Audio → Record …* (Ctrl+Shift+R) or **Record** in the toolbar opens the recorder:
 
 1. Choose the **source**:
    - *Everything I hear* – your default output, i.e. everything you hear
@@ -184,18 +184,18 @@ Renaming a sound (F2 or right-click → *Rename*) also renames its file, e.g. `R
 ## Categories
 
 - **New category** in the toolbar or right-click the category list
-- When you create your first category, Meteor asks whether new categories should get a folder, and where. If your sounds are already sorted into folders like `Sounds/Memes`, it suggests `Sounds`. Categories that already have sounds stay where they are, no matter on which drive. Change it under *View → Folder for new categories …*
+- When you create your first category, Meteor asks whether new categories should get a folder, and where. If your sounds are already sorted into folders like `Sounds/Memes`, it suggests `Sounds`. Categories that already have sounds stay where they are, no matter on which drive. Change it under *Settings → Folder for new categories …*
 - Renaming or deleting a category removes its folder there only if it's empty
 - Double-click a category (or right-click → *Edit category*) to change its name, color and icon
 - *Random* next to the colors or the icons picks a random color or icon
 - *Own image …* in the category editor uses any picture as the icon. It is copied to `~/.config/meteor/icons/`, so the original file can be moved or deleted. Backups include these images
 - Drag sounds from the list onto a category to move them, or right-click → *Move to category*
-- If your sounds are sorted into folders named like their categories (e.g. `Sounds/Memes`), the file moves along: a sound moved from *Memes* to *Monte* ends up in `Sounds/Monte`, which is created if needed. Renaming a category moves its files into a folder with the new name. Files in folders with other names stay where they are. Turn this off under *View → Move files when changing category*
+- If your sounds are sorted into folders named like their categories (e.g. `Sounds/Memes`), the file moves along: a sound moved from *Memes* to *Monte* ends up in `Sounds/Monte`, which is created if needed. Renaming a category moves its files into a folder with the new name. Files in folders with other names stay where they are. Turn this off under *Settings → Move files when changing category*
 - New sounds are added to the currently selected category
 
 ## Hotkeys
 
-**KDE Plasma**: right-click a sound → *Set hotkey …*, click the key and press the new combination. If the key is taken, you are told by what. Hotkeys for *Stop all*, a random sound and recording are under *Playback → Hotkeys …*. They work while a game or another window has the focus, on Wayland too, as long as Meteor is running. The *Hotkey* column shows which sound has which key, and backups include them.
+**KDE Plasma**: right-click a sound → *Set hotkey …*, click the key and press the new combination. If the key is taken, you are told by what. Hotkeys for *Stop all*, a random sound and recording are under *Settings → Hotkeys …*. They work while a game or another window has the focus, on Wayland too, as long as Meteor is running. The *Hotkey* column shows which sound has which key, and backups include them.
 
 **Other desktops** and scripts: set up a shortcut in your desktop environment that runs one of these commands:
 
@@ -220,7 +220,7 @@ Inside the window: **Enter/double-click** play, **Esc** stop, **F2** rename, **D
 The AppImage checks GitHub for a new release a few seconds after it starts. If there is one, it asks whether to install it: Meteor downloads the new AppImage, checks it against the release checksum, replaces the old file and restarts. If the file name contains the version, the new file gets the new version in its name and the menu entry and the autostart entry are moved to it.
 
 - *Help → Check for updates …* checks right away
-- *Help → Check for updates at start* turns the automatic check off
+- *Settings → Check for updates at start* turns the automatic check off
 - *Skip this version* hides an update until the next one comes out
 - *Help → Show AppImage in file manager* opens the folder the AppImage is in (with the install script: *Show installation folder*)
 - Starting a newer version while an older one is running makes the old one quit and the new one take over
@@ -228,11 +228,11 @@ The AppImage checks GitHub for a new release a few seconds after it starts. If t
 
 ## Language and theme
 
-Switch both under *View*. The default language is English; changing it requires a restart (the app offers to do that for you).
+Switch both under *Settings*. The default language is English; changing it requires a restart (the app offers to do that for you).
 
 ## Autostart and tray
 
-*File → Start at login* (also in the tray menu) starts Meteor hidden in the tray when you log in. *View → Minimize to tray on close* keeps it running when you close the window. `meteor --minimized` starts it hidden by hand.
+*Settings → Start at login* (also in the tray menu) starts Meteor hidden in the tray when you log in. *Settings → Minimize to tray on close* keeps it running when you close the window. `meteor --minimized` starts it hidden by hand.
 
 ## Files
 
@@ -318,7 +318,7 @@ src/meteor/
 2. Set `_language_name` and translate the values. Keep `{placeholders}` unchanged
 3. Run `pytest`. It checks that every string is translated and the placeholders match
 
-The new language shows up under *View → Language* automatically.
+The new language shows up under *Settings → Language* automatically.
 
 ## Contributing
 
