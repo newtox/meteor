@@ -36,7 +36,8 @@ Meteor works on its own, but it is part of a set of programs for streaming on Li
 
 - [Orbit](https://github.com/newtox/orbit): recording and streaming with scenes, like OBS
 - [Equinox](https://github.com/newtox/equinox): an audio mixer with virtual inputs and outputs, like Voicemeeter
-- [Rover](https://github.com/newtox/rover): your phone as a stream deck that controls the other three
+- [Rover](https://github.com/newtox/rover): your phone as a stream deck that controls the others
+- [Pulsar](https://github.com/newtox/pulsar): speaks another language live with an AI voice
 
 ## Requirements
 
