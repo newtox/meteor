@@ -157,7 +157,7 @@ The `.spl` file stores where the sounds are, not the sound files themselves. Cop
 
 *File → Create backup …* saves everything into one `.zip` file: the sound list with titles, categories and play counts, the colors and icons of the categories, your settings and all sound files.
 
-*File → Restore backup …* reads such a file, copies the sound files into a folder you choose (`~/Music/Meteor` by default) and adds the sounds to your list or replaces it. When you replace the list, the settings are restored too and Meteor restarts. Device choices (microphone, output) are not part of the backup, because they differ between PCs.
+*File → Restore backup …* reads such a file, copies the sound files into a folder you choose (`~/Music/Meteor` by default) and adds the sounds to your list or replaces it. When you replace the list, the settings are restored too and Meteor restarts. Device choices (microphone, output) and the folder for new categories are not part of the backup, because they differ between PCs.
 
 ## Recording
 
@@ -168,7 +168,7 @@ The `.spl` file stores where the sounds are, not the sound files themselves. Cop
    - *Output: …* – everything that plays on that device, e.g. a virtual output of an audio mixer
    - *Input: …* – a microphone
    - *App: …* – only that app (e.g. Firefox). The app only shows up while it is playing; click the refresh button to update the list
-2. Choose the category, file name and format (MP3, OGG or WAV). The recorder starts with the category that is selected in the main window and saves into the folder where that category's sounds already are, e.g. `Sounds/Memes`. For an empty category, or if you want somewhere else, pick the folder yourself
+2. Choose the category, file name and format (MP3, OGG or WAV). The recorder starts with the category that is selected in the main window and saves into the folder where that category's sounds already are, e.g. `Sounds/Memes`. A category without sounds uses its folder in the place for [new categories](#categories). If you want somewhere else, pick the folder yourself
 3. Click **Record**, start the video or sound, then click **Stop**
 
 Silence at the start and end is cut off automatically, so it doesn't matter how long it takes you to press play. The new file is added to the sound list in the chosen category (both can be turned off). `meteor --record` starts or stops a recording, so you can put it on a hotkey too.
@@ -184,6 +184,8 @@ Renaming a sound (F2 or right-click → *Rename*) also renames its file, e.g. `R
 ## Categories
 
 - **New category** in the toolbar or right-click the category list
+- When you create your first category, Meteor asks whether new categories should get a folder, and where. If your sounds are already sorted into folders like `Sounds/Memes`, it suggests `Sounds`. Categories that already have sounds stay where they are, no matter on which drive. Change it under *View → Folder for new categories …*
+- Renaming or deleting a category removes its folder there only if it's empty
 - Double-click a category (or right-click → *Edit category*) to change its name, color and icon
 - *Random* next to the colors or the icons picks a random color or icon
 - *Own image …* in the category editor uses any picture as the icon. It is copied to `~/.config/meteor/icons/`, so the original file can be moved or deleted. Backups include these images
